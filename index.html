@@ -1,0 +1,3628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaHEART Home OS</title>
+<style>
+/* ── DARK THEME (default) ── */
+:root {
+  --bg: #0d0f14;
+  --surface: #161920;
+  --surface2: #1e2230;
+  --surface3: #252a3a;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #e8eaf2;
+  --text2: #9da3b8;
+  --text3: #636880;
+  --accent: #7c6ff7;
+  --accent2: #5b52d4;
+  --green: #3ecf8e;
+  --amber: #f4a535;
+  --red: #ff0055;
+  --pink: #e059a0;
+  --teal: #1dc9a8;
+  --blue: #4a90e2;
+  --sidebar-w: 240px;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+/* ── LIGHT THEME ── */
+body.light {
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --surface2: #eef0f5;
+  --surface3: #e2e5ee;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --text: #1a1d2e;
+  --text2: #4a4f6a;
+  --text3: #8b90a8;
+  --accent: #6b5fe6;
+  --accent2: #5146c8;
+  --green: #1ea866;
+  --amber: #d48a10;
+  --red: #d6003a;
+  --pink: #c43d88;
+  --teal: #0da88a;
+  --blue: #2d78cc;
+}
+/* Theme toggle pill */
+#theme-toggle{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;cursor:pointer;font-size:12px;color:var(--text2);transition:all 0.2s;user-select:none}
+#theme-toggle:hover{border-color:var(--border2);color:var(--text)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px}
+a{color:var(--accent);text-decoration:none}
+
+/* LAYOUT */
+#app{display:flex;height:100vh}
+#sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+#main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+#topbar{height:52px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;background:var(--surface);flex-shrink:0}
+#content{flex:1;overflow-y:auto;padding:24px}
+
+/* SIDEBAR */
+.sb-logo{padding:18px 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.sb-logo-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.sb-logo-text{font-weight:700;font-size:15px;letter-spacing:-0.3px}
+.sb-logo-sub{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+.sb-section{padding:8px 10px 4px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:8px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--radius-sm);margin:1px 6px;cursor:pointer;transition:background 0.15s;color:var(--text2);font-size:13px;border:none;background:none;width:calc(100% - 12px);text-align:left}
+.sb-item:hover{background:var(--surface2);color:var(--text)}
+.sb-item.active{background:var(--surface3);color:var(--text);font-weight:500}
+.sb-item .icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.sb-item .badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;padding:2px 6px;border-radius:10px}
+
+/* TOPBAR */
+#topbar h1{font-size:15px;font-weight:600;flex:1}
+.tb-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text2);padding:6px 12px;border-radius:var(--radius-sm);cursor:pointer;font-size:12px;transition:all 0.15s}
+.tb-btn:hover{background:var(--surface3);color:var(--text)}
+#today-tag{font-size:12px;color:var(--text3)}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.card-sm{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px}
+.card h3{font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px}
+.card h2{font-size:16px;font-weight:700;margin-bottom:4px}
+
+/* GRIDS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+
+/* FORMS */
+input,select,textarea{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:var(--radius-sm);font-size:13px;width:100%;outline:none;transition:border 0.15s;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:80px}
+label{font-size:12px;color:var(--text2);display:block;margin-bottom:4px}
+.form-row{margin-bottom:12px}
+.form-row-inline{display:flex;gap:8px;margin-bottom:12px}
+.form-row-inline>*{flex:1}
+select option{background:var(--surface2)}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:var(--radius-sm);border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all 0.15s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-danger{background:rgba(255,0,85,0.15);color:var(--red);border:1px solid rgba(255,0,85,0.2)}
+.btn-danger:hover{background:rgba(255,0,85,0.25)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-green{background:rgba(62,207,142,0.15);color:var(--green);border:1px solid rgba(62,207,142,0.2)}
+.btn-green:hover{background:rgba(62,207,142,0.25)}
+
+/* TAGS & BADGES */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.tag-accent{background:rgba(124,111,247,0.2);color:var(--accent)}
+.tag-green{background:rgba(62,207,142,0.2);color:var(--green)}
+.tag-amber{background:rgba(244,165,53,0.2);color:var(--amber)}
+.tag-red{background:rgba(255,0,85,0.2);color:var(--red)}
+.tag-blue{background:rgba(74,144,226,0.2);color:var(--blue)}
+.tag-pink{background:rgba(224,89,160,0.2);color:var(--pink)}
+.tag-teal{background:rgba(29,201,168,0.2);color:var(--teal)}
+
+/* CHECKBOXES */
+.check-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;transition:background 0.1s}
+.check-item:hover{background:var(--surface2)}
+.check-item input[type=checkbox]{width:16px;height:16px;min-width:16px;accent-color:var(--accent);cursor:pointer}
+.check-item.done span{text-decoration:line-through;color:var(--text3)}
+
+/* PROGRESS */
+.progress{background:var(--surface3);border-radius:10px;height:6px;overflow:hidden}
+.progress-fill{height:100%;border-radius:10px;transition:width 0.4s}
+.progress-accent{background:var(--accent)}
+.progress-green{background:var(--green)}
+.progress-amber{background:var(--amber)}
+.progress-red{background:var(--red)}
+
+/* STAT CARDS */
+.stat{text-align:center}
+.stat-val{font-size:28px;font-weight:700;line-height:1}
+.stat-label{font-size:11px;color:var(--text3);margin-top:4px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* SECTION HEADER */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-header h2{font-size:16px;font-weight:700}
+
+/* ENERGY DOTS */
+.energy-dots{display:flex;gap:6px}
+.e-dot{width:12px;height:12px;border-radius:50%;background:var(--surface3);cursor:pointer;transition:all 0.15s}
+.e-dot.filled-1{background:var(--red)}
+.e-dot.filled-2{background:var(--amber)}
+.e-dot.filled-3{background:var(--green)}
+
+/* TIMER */
+.timer-display{font-size:48px;font-weight:700;letter-spacing:-2px;text-align:center;color:var(--accent);font-variant-numeric:tabular-nums}
+
+/* MODULE PAGES */
+.module{display:none}
+.module.active{display:block}
+
+/* MOOD SELECTOR */
+.mood-btn{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;cursor:pointer;text-align:center;transition:all 0.15s;font-size:18px}
+.mood-btn:hover,.mood-btn.selected{border-color:var(--accent);background:var(--surface3)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:4px}
+
+/* PILL TABS */
+.pill-tabs{display:flex;gap:4px;background:var(--surface2);padding:4px;border-radius:var(--radius-sm);margin-bottom:16px;width:fit-content}
+.pill-tab{padding:6px 14px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--text2);border:none;background:none;transition:all 0.15s}
+.pill-tab.active{background:var(--accent);color:#fff}
+
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kanban-col{background:var(--surface2);border-radius:var(--radius);padding:12px;min-height:200px}
+.kanban-col-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.kanban-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;margin-bottom:8px;cursor:grab;font-size:12px}
+.kanban-card:hover{border-color:var(--border2)}
+
+/* CALENDAR */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-cell{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--radius-sm);font-size:12px;cursor:pointer;position:relative;background:var(--surface2)}
+.cal-cell:hover{background:var(--surface3)}
+.cal-cell.today{background:var(--accent);color:#fff;font-weight:700}
+.cal-cell.has-event::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--green);position:absolute;bottom:3px}
+.cal-day-header{font-size:10px;text-align:center;color:var(--text3);padding:4px 0;text-transform:uppercase;letter-spacing:0.5px}
+
+/* NOTIFICATION STRIP */
+.notif{background:rgba(124,111,247,0.12);border:1px solid rgba(124,111,247,0.25);border-radius:var(--radius-sm);padding:10px 14px;font-size:12px;color:var(--text2);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+
+/* MONEY */
+.money-pos{color:var(--green)}
+.money-neg{color:var(--red)}
+.money-neu{color:var(--text2)}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:40px;color:var(--text3);font-size:13px}
+.empty-icon{font-size:32px;margin-bottom:8px}
+
+/* SCROLLABLE INNER */
+.scroll-inner{overflow-y:auto;max-height:320px}
+
+/* LIST */
+.list-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.list-item:last-child{border-bottom:none}
+
+/* STAR RATING */
+.stars{color:var(--amber);font-size:16px;cursor:pointer}
+
+/* ACCORDION */
+.accordion-header{display:flex;align-items:center;justify-content:space-between;padding:12px;cursor:pointer;border-radius:var(--radius-sm);background:var(--surface2);margin-bottom:4px}
+.accordion-header:hover{background:var(--surface3)}
+.accordion-body{display:none;padding:12px;font-size:13px;color:var(--text2);line-height:1.6}
+.accordion-body.open{display:block}
+
+/* SOS */
+.sos-step{background:var(--surface2);border-left:3px solid var(--accent);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:12px 14px;margin-bottom:8px;font-size:13px}
+
+/* SLIDER */
+input[type=range]{-webkit-appearance:none;height:6px;border-radius:3px;background:var(--surface3);outline:none;padding:0;border:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer}
+
+/* DRAGGABLE */
+.drag-over{border:2px dashed var(--accent) !important}
+
+/* PRINT */
+@media print{#sidebar,#topbar,#guide-overlay{display:none}#content{padding:0}#main{overflow:visible}body,html{overflow:auto}}
+
+/* GUIDE OVERLAY */
+#guide-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+body.light #guide-overlay{background:rgba(0,0,0,0.55)}
+#guide-modal{background:var(--surface);border:1px solid var(--border2);border-radius:16px;max-width:620px;width:100%;max-height:90vh;overflow-y:auto;padding:32px}
+.guide-step{display:none}.guide-step.active{display:block}
+.guide-progress{display:flex;gap:6px;margin-bottom:24px}
+.guide-dot{width:8px;height:8px;border-radius:50%;background:var(--surface3);transition:background 0.2s}
+.guide-dot.active{background:var(--accent)}
+.guide-nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px}
+.guide-section-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:12px}
+.guide-section-card .g-icon{font-size:22px;flex-shrink:0;margin-top:2px}
+.guide-section-card h4{font-size:13px;font-weight:600;margin-bottom:3px}
+.guide-section-card p{font-size:12px;color:var(--text2);line-height:1.5}
+.guide-tip{background:rgba(124,111,247,0.1);border:1px solid rgba(124,111,247,0.2);border-radius:var(--radius-sm);padding:10px 14px;font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">🏠</div>
+    <div>
+      <div class="sb-logo-text">Home OS</div>
+      <div class="sb-logo-sub">NovaHEART</div>
+    </div>
+  </div>
+
+  <div class="sb-section">Core</div>
+  <button class="sb-item active" onclick="nav('dashboard')">
+    <span class="icon">⚡</span>Dashboard
+  </button>
+  <button class="sb-item" onclick="nav('calendar')">
+    <span class="icon">📅</span>Calendar
+  </button>
+  <button class="sb-item" onclick="nav('tasks')">
+    <span class="icon">✅</span>Task Master
+  </button>
+  <button class="sb-item" onclick="nav('focus')">
+    <span class="icon">🎯</span>Focus Session
+  </button>
+  <button class="sb-item" onclick="nav('weekly')">
+    <span class="icon">🔄</span>Weekly Reset
+  </button>
+
+  <div class="sb-section">Household</div>
+  <button class="sb-item" onclick="nav('meals')">
+    <span class="icon">🍽️</span>Meal Planner
+  </button>
+  <button class="sb-item" onclick="nav('pantry')">
+    <span class="icon">🥫</span>Pantry Tracker
+  </button>
+  <button class="sb-item" onclick="nav('shopping')">
+    <span class="icon">🛒</span>Shopping Lists
+  </button>
+  <button class="sb-item" onclick="nav('chores')">
+    <span class="icon">🧹</span>Zone Cleaning
+  </button>
+  <button class="sb-item" onclick="nav('maintenance')">
+    <span class="icon">🔧</span>Maintenance
+  </button>
+
+  <div class="sb-section">Money & Admin</div>
+  <button class="sb-item" onclick="nav('bills')">
+    <span class="icon">💸</span>Bill Tracker
+  </button>
+  <button class="sb-item" onclick="nav('subscriptions')">
+    <span class="icon">🔁</span>Subscriptions
+  </button>
+  <button class="sb-item" onclick="nav('budget')">
+    <span class="icon">💰</span>Budget Snapshot
+  </button>
+  <button class="sb-item" onclick="nav('paperwork')">
+    <span class="icon">📁</span>Paperwork Hub
+  </button>
+
+  <div class="sb-section">Routines</div>
+  <button class="sb-item" onclick="nav('morning')">
+    <span class="icon">🌅</span>Morning Routine
+  </button>
+  <button class="sb-item" onclick="nav('evening')">
+    <span class="icon">🌙</span>Evening Routine
+  </button>
+  <button class="sb-item" onclick="nav('habits')">
+    <span class="icon">🌱</span>Habit Scaffolding
+  </button>
+  <button class="sb-item" onclick="nav('energy')">
+    <span class="icon">⚡</span>Energy Tracker
+  </button>
+  <button class="sb-item" onclick="nav('workday')">
+    <span class="icon">💼</span>Workday Planner
+  </button>
+
+  <div class="sb-section">Family</div>
+  <button class="sb-item" onclick="nav('relationships')">
+    <span class="icon">💞</span>Relationship Check-in
+  </button>
+  <button class="sb-item" onclick="nav('conflict')">
+    <span class="icon">🕊️</span>De-escalation Map
+  </button>
+  <button class="sb-item" onclick="nav('needs')">
+    <span class="icon">💬</span>Love & Needs Board
+  </button>
+  <button class="sb-item" onclick="nav('family-meeting')">
+    <span class="icon">👨‍👩‍👧</span>Family Meeting
+  </button>
+  <button class="sb-item" onclick="nav('kids')">
+    <span class="icon">🧒</span>Kids Routines
+  </button>
+
+  <div class="sb-section">ADHD Support</div>
+  <button class="sb-item" onclick="nav('sensory')">
+    <span class="icon">🧠</span>Sensory Planner
+  </button>
+  <button class="sb-item" onclick="nav('meds')">
+    <span class="icon">💊</span>Meds & Health
+  </button>
+  <button class="sb-item" onclick="nav('sos')">
+    <span class="icon">🆘</span>Overload SOS
+    <span class="badge">!</span>
+  </button>
+  <button class="sb-item" onclick="nav('bodydouble')">
+    <span class="icon">🤝</span>Body Doubling
+  </button>
+  <button class="sb-item" onclick="nav('dopamine')">
+    <span class="icon">🎮</span>Dopamine Menu
+  </button>
+
+  <div class="sb-section">Info & Safety</div>
+  <button class="sb-item" onclick="nav('household-info')">
+    <span class="icon">ℹ️</span>Household Info
+  </button>
+  <button class="sb-item" onclick="nav('emergency')">
+    <span class="icon">🚨</span>Emergency Plans
+  </button>
+  <button class="sb-item" onclick="nav('travel')">
+    <span class="icon">✈️</span>Travel Planner
+  </button>
+  <div style="height:16px"></div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <h1 id="page-title">Dashboard</h1>
+    <span id="today-tag"></span>
+    <button class="tb-btn" onclick="showGuide()">📖 Guide</button>
+    <button class="tb-btn" onclick="resetDay()">🔄 Reset Today</button>
+    <button class="tb-btn" onclick="window.print()">🖨️ Print</button>
+    <div id="theme-toggle" onclick="toggleTheme()" title="Switch theme">
+      <span id="theme-icon">🌙</span>
+      <span id="theme-label">Dark</span>
+    </div>
+  </div>
+  <div id="content">
+
+    <!-- ===================== DASHBOARD ===================== -->
+    <div id="mod-dashboard" class="module active">
+      <div class="notif" id="dash-notif">
+        <span>⚡</span>
+        <span id="dash-notif-text">Welcome back. What's the energy level today?</span>
+      </div>
+      <div class="grid-4" style="margin-bottom:16px">
+        <div class="card stat">
+          <div class="stat-val" id="dash-tasks-count" style="color:var(--accent)">0</div>
+          <div class="stat-label">Tasks Today</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-val" id="dash-done-count" style="color:var(--green)">0</div>
+          <div class="stat-label">Done</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-val" id="dash-bills-count" style="color:var(--amber)">0</div>
+          <div class="stat-label">Bills Due</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-val" id="dash-energy-val" style="color:var(--teal)">–</div>
+          <div class="stat-label">Energy Level</div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:16px">
+        <div class="card">
+          <div class="section-header"><h3>Top 3 Today</h3><button class="btn btn-ghost btn-sm" onclick="nav('tasks')">All tasks →</button></div>
+          <div id="dash-top3">
+            <div class="empty"><div class="empty-icon">✅</div>Add tasks to see them here</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Mood Check-in</h3></div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px">
+            <div class="mood-btn" onclick="setMood(this,'😤')">😤</div>
+            <div class="mood-btn" onclick="setMood(this,'😐')">😐</div>
+            <div class="mood-btn" onclick="setMood(this,'😊')">😊</div>
+            <div class="mood-btn" onclick="setMood(this,'😴')">😴</div>
+            <div class="mood-btn" onclick="setMood(this,'🤯')">🤯</div>
+          </div>
+          <div class="form-row">
+            <label>Energy level today</label>
+            <div style="display:flex;align-items:center;gap:12px">
+              <input type="range" min="1" max="10" value="5" id="energy-slider" oninput="updateEnergySlider(this.value)" style="flex:1">
+              <span id="energy-val-label" style="font-weight:700;color:var(--accent);min-width:24px">5</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Note (optional)</label>
+            <input type="text" id="mood-note" placeholder="How are you actually doing?">
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveMood()">Log Check-in</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>Today's Quick Wins</h3><button class="btn btn-ghost btn-sm" onclick="addQuickWin()">+ Add</button></div>
+          <div id="quick-wins-list"></div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Brain Dump</h3></div>
+          <textarea id="brain-dump" placeholder="Dump anything here — worries, ideas, to-dos, random thoughts. Nothing leaves this box unless you move it." style="height:120px" oninput="saveBrainDump()"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn btn-ghost btn-sm" onclick="clearBrainDump()">Clear</button>
+            <button class="btn btn-primary btn-sm" onclick="moveBrainToTasks()">→ Tasks</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== CALENDAR ===================== -->
+    <div id="mod-calendar" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header">
+            <h3 id="cal-month-label">Month</h3>
+            <div style="display:flex;gap:4px">
+              <button class="btn btn-ghost btn-sm" onclick="calPrev()">‹</button>
+              <button class="btn btn-ghost btn-sm" onclick="calToday()">Today</button>
+              <button class="btn btn-ghost btn-sm" onclick="calNext()">›</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="cal-header-row"></div>
+          <div style="height:6px"></div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3 id="cal-selected-label">Events</h3><button class="btn btn-primary btn-sm" onclick="addEvent()">+ Event</button></div>
+          <div id="cal-events-list" class="scroll-inner"></div>
+          <div class="divider"></div>
+          <div class="form-row"><label>Add Event</label><input type="text" id="new-event-title" placeholder="Event title"></div>
+          <div class="form-row-inline">
+            <div><label>Date</label><input type="date" id="new-event-date"></div>
+            <div><label>Time</label><input type="time" id="new-event-time"></div>
+          </div>
+          <div class="form-row">
+            <label>Colour</label>
+            <select id="new-event-color">
+              <option value="accent">Purple</option>
+              <option value="green">Green</option>
+              <option value="amber">Amber</option>
+              <option value="blue">Blue</option>
+              <option value="pink">Pink</option>
+              <option value="red">Red</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveEvent()">Save Event</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== TASKS ===================== -->
+    <div id="mod-tasks" class="module">
+      <div style="display:flex;gap:12px;margin-bottom:16px">
+        <input type="text" id="new-task-input" placeholder="Add a task..." style="flex:1" onkeydown="if(event.key==='Enter')addTask()">
+        <select id="new-task-bucket" style="width:110px">
+          <option value="now">🔴 Now</option>
+          <option value="next">🟡 Next</option>
+          <option value="later">🟢 Later</option>
+          <option value="delegate">🔵 Delegate</option>
+        </select>
+        <select id="new-task-energy" style="width:100px">
+          <option value="low">⚡ Low</option>
+          <option value="med">⚡⚡ Med</option>
+          <option value="high">⚡⚡⚡ High</option>
+        </select>
+        <input type="number" id="new-task-mins" placeholder="Mins" style="width:70px">
+        <button class="btn btn-primary" onclick="addTask()">Add</button>
+      </div>
+      <div class="kanban" id="task-kanban">
+        <div class="kanban-col">
+          <div class="kanban-col-title"><span>🔴 Now</span><span id="now-count">0</span></div>
+          <div id="col-now" ondragover="dragOver(event)" ondrop="drop(event,'now')"></div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-title"><span>🟡 Next</span><span id="next-count">0</span></div>
+          <div id="col-next" ondragover="dragOver(event)" ondrop="drop(event,'next')"></div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-title"><span>🟢 Later</span><span id="later-count">0</span></div>
+          <div id="col-later" ondragover="dragOver(event)" ondrop="drop(event,'later')"></div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-title"><span>🔵 Delegate</span><span id="delegate-count">0</span></div>
+          <div id="col-delegate" ondragover="dragOver(event)" ondrop="drop(event,'delegate')"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== FOCUS SESSION ===================== -->
+    <div id="mod-focus" class="module">
+      <div class="grid-2">
+        <div class="card" style="text-align:center">
+          <div class="section-header"><h3>Focus Timer</h3></div>
+          <div class="pill-tabs" style="justify-content:center;margin:0 auto 16px">
+            <button class="pill-tab active" onclick="setTimerMode(this,25*60,'Pomodoro')">Pomodoro 25m</button>
+            <button class="pill-tab" onclick="setTimerMode(this,50*60,'Deep Work 50m')">Deep Work 50m</button>
+            <button class="pill-tab" onclick="setTimerMode(this,5*60,'Short Break')">Break 5m</button>
+          </div>
+          <div class="timer-display" id="timer-display">25:00</div>
+          <div style="margin:16px 0;color:var(--text3);font-size:12px" id="timer-session-label">Session 1 of 4</div>
+          <div style="display:flex;justify-content:center;gap:10px;margin-bottom:16px">
+            <button class="btn btn-primary" id="timer-btn" onclick="toggleTimer()">▶ Start</button>
+            <button class="btn btn-ghost" onclick="resetTimer()">↺ Reset</button>
+          </div>
+          <div class="form-row">
+            <label>What does DONE look like?</label>
+            <input type="text" id="focus-done" placeholder="e.g. Email drafted and sent">
+          </div>
+          <div class="form-row">
+            <label>One task only:</label>
+            <input type="text" id="focus-task" placeholder="The single thing I'm doing right now">
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Session Log</h3><button class="btn btn-ghost btn-sm" onclick="clearFocusLog()">Clear</button></div>
+          <div id="focus-log" class="scroll-inner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== WEEKLY RESET ===================== -->
+    <div id="mod-weekly" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom:14px">📖 This Week's Reflection</h3>
+          <div class="form-row"><label>What worked well?</label><textarea id="wk-worked" placeholder="Be specific — what actually helped?"></textarea></div>
+          <div class="form-row"><label>What didn't work?</label><textarea id="wk-didnt" placeholder="No blame, just data"></textarea></div>
+          <div class="form-row"><label>What felt hard?</label><textarea id="wk-hard" placeholder="Energy, people, environment, tasks..."></textarea></div>
+          <div class="form-row"><label>Small wins this week 🏆</label><textarea id="wk-wins" placeholder="List them — even tiny ones count"></textarea></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:14px">🗓️ Next Week</h3>
+          <div class="form-row"><label>Top 3 priorities for next week</label><textarea id="wk-priorities" placeholder="Only 3. Pick carefully."></textarea></div>
+          <div class="form-row"><label>What do I need to let go of?</label><textarea id="wk-letgo" placeholder="Tasks to drop, delegate, or defer"></textarea></div>
+          <div class="form-row"><label>What routine to reset or repair?</label><textarea id="wk-routine" placeholder="Morning, evening, meals..."></textarea></div>
+          <div class="form-row"><label>Self-care plan for next week</label><textarea id="wk-selfcare" placeholder="Rest, movement, connection..."></textarea></div>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button class="btn btn-primary" style="flex:1" onclick="saveWeekly()">Save Review</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadWeekly()">Load Last</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== MEALS ===================== -->
+    <div id="mod-meals" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>Weekly Meal Board</h3><button class="btn btn-primary btn-sm" onclick="clearMeals()">Clear Week</button></div>
+          <div id="meal-board"></div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Meal Templates</h3><button class="btn btn-ghost btn-sm" onclick="addMealTemplate()">+ Template</button></div>
+          <div class="pill-tabs">
+            <button class="pill-tab active" onclick="mealFilterTab(this,'all')">All</button>
+            <button class="pill-tab" onclick="mealFilterTab(this,'low-spoons')">Low Spoons</button>
+            <button class="pill-tab" onclick="mealFilterTab(this,'default')">Defaults</button>
+          </div>
+          <div id="meal-templates" class="scroll-inner"></div>
+          <div class="divider"></div>
+          <div class="form-row"><label>Meal name</label><input type="text" id="new-meal-name" placeholder="e.g. Pasta bolognese"></div>
+          <div class="form-row-inline">
+            <div><label>Type</label>
+              <select id="new-meal-type">
+                <option>default</option><option>low-spoons</option><option>batch</option><option>quick</option>
+              </select>
+            </div>
+            <div><label>Prep mins</label><input type="number" id="new-meal-mins" placeholder="20"></div>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveMealTemplate()">Save Template</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PANTRY ===================== -->
+    <div id="mod-pantry" class="module">
+      <div class="section-header"><h2>Pantry & Fridge Tracker</h2><button class="btn btn-primary btn-sm" onclick="addPantryItem()">+ Add Item</button></div>
+      <div class="pill-tabs">
+        <button class="pill-tab active" onclick="pantryTab(this,'all')">All</button>
+        <button class="pill-tab" onclick="pantryTab(this,'use-first')">Use First 🔴</button>
+        <button class="pill-tab" onclick="pantryTab(this,'expiring')">Expiring Soon</button>
+        <button class="pill-tab" onclick="pantryTab(this,'staples')">Staples</button>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div id="pantry-list" class="scroll-inner"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px">Add Item</h3>
+          <div class="form-row"><label>Item name</label><input type="text" id="new-pantry-name" placeholder="e.g. Oat milk"></div>
+          <div class="form-row-inline">
+            <div><label>Qty</label><input type="text" id="new-pantry-qty" placeholder="2 cartons"></div>
+            <div><label>Location</label>
+              <select id="new-pantry-loc"><option>Fridge</option><option>Freezer</option><option>Cupboard</option><option>Counter</option></select>
+            </div>
+          </div>
+          <div class="form-row-inline">
+            <div><label>Expires</label><input type="date" id="new-pantry-exp"></div>
+            <div><label>Category</label>
+              <select id="new-pantry-cat"><option>staples</option><option>use-first</option><option>snacks</option><option>drinks</option><option>frozen</option></select>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="savePantryItem()">Add to Pantry</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== SHOPPING ===================== -->
+    <div id="mod-shopping" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>Shopping Lists</h3><button class="btn btn-primary btn-sm" onclick="addShopList()">+ New List</button></div>
+          <div id="shop-lists-tabs" class="pill-tabs" style="flex-wrap:wrap"></div>
+          <div id="shop-list-items" class="scroll-inner"></div>
+          <div class="divider"></div>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="new-shop-item" placeholder="Add item..." style="flex:1" onkeydown="if(event.key==='Enter')addShopItem()">
+            <button class="btn btn-primary" onclick="addShopItem()">Add</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Recurring Items</h3><button class="btn btn-ghost btn-sm" onclick="addRecurring()">+ Add</button></div>
+          <div id="recurring-items" class="scroll-inner"></div>
+          <div class="divider"></div>
+          <h3 style="margin-bottom:10px">Stores</h3>
+          <div id="shop-store-select" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== CHORES ===================== -->
+    <div id="mod-chores" class="module">
+      <div class="section-header"><h2>Zone Cleaning Planner</h2></div>
+      <div class="grid-3" id="chore-zones"></div>
+      <div class="divider"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom:12px">Add Task to Zone</h3>
+          <div class="form-row"><label>Task</label><input type="text" id="new-chore-task" placeholder="e.g. Hoover living room"></div>
+          <div class="form-row-inline">
+            <div><label>Zone</label>
+              <select id="new-chore-zone">
+                <option>Kitchen</option><option>Living Room</option><option>Bathroom</option><option>Bedroom</option><option>Hall</option><option>Garden</option>
+              </select>
+            </div>
+            <div><label>Frequency</label>
+              <select id="new-chore-freq"><option>Daily</option><option>Weekly</option><option>Fortnightly</option><option>Monthly</option></select>
+            </div>
+          </div>
+          <div class="form-row"><label>Assigned to</label><input type="text" id="new-chore-person" placeholder="Mum / Dad / Kids"></div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveChore()">Add Chore</button>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px">5-Minute Tidy Timer</h3>
+          <div class="timer-display" id="tidy-timer">5:00</div>
+          <div style="display:flex;justify-content:center;gap:10px;margin-top:16px">
+            <button class="btn btn-primary" id="tidy-btn" onclick="toggleTidy()">▶ Start</button>
+            <button class="btn btn-ghost" onclick="resetTidy()">↺</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== MAINTENANCE ===================== -->
+    <div id="mod-maintenance" class="module">
+      <div class="section-header"><h2>Home Maintenance Planner</h2><button class="btn btn-primary btn-sm" onclick="addMaintenanceItem()">+ Add Task</button></div>
+      <div class="pill-tabs">
+        <button class="pill-tab active" onclick="maintTab(this,'all')">All</button>
+        <button class="pill-tab" onclick="maintTab(this,'overdue')">Overdue 🔴</button>
+        <button class="pill-tab" onclick="maintTab(this,'upcoming')">Upcoming</button>
+        <button class="pill-tab" onclick="maintTab(this,'done')">Done</button>
+      </div>
+      <div class="card">
+        <div id="maint-list"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="card">
+        <h3 style="margin-bottom:12px">Add Maintenance Task</h3>
+        <div class="form-row-inline">
+          <div><label>Task</label><input type="text" id="new-maint-task" placeholder="e.g. Boiler service"></div>
+          <div><label>Due date</label><input type="date" id="new-maint-due"></div>
+          <div><label>Repeat</label>
+            <select id="new-maint-repeat"><option>Once</option><option>Monthly</option><option>Quarterly</option><option>Annually</option></select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="saveMaintenanceItem()">Add Task</button>
+      </div>
+    </div>
+
+    <!-- ===================== BILLS ===================== -->
+    <div id="mod-bills" class="module">
+      <div class="grid-4" style="margin-bottom:16px">
+        <div class="card stat"><div class="stat-val money-pos" id="bills-total-in">£0</div><div class="stat-label">Monthly In</div></div>
+        <div class="card stat"><div class="stat-val money-neg" id="bills-total-out">£0</div><div class="stat-label">Monthly Out</div></div>
+        <div class="card stat"><div class="stat-val" id="bills-next-due">–</div><div class="stat-label">Next Due</div></div>
+        <div class="card stat"><div class="stat-val money-pos" id="bills-safe-spend">£0</div><div class="stat-label">Safe to Spend</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>Bill Timeline</h3></div>
+          <div id="bills-list" class="scroll-inner"></div>
+          <div class="divider"></div>
+          <div class="form-row"><label>Bill name</label><input type="text" id="new-bill-name" placeholder="e.g. Council Tax"></div>
+          <div class="form-row-inline">
+            <div><label>Amount</label><input type="number" id="new-bill-amount" placeholder="120"></div>
+            <div><label>Day of month</label><input type="number" id="new-bill-day" placeholder="1" min="1" max="31"></div>
+          </div>
+          <div class="form-row-inline">
+            <div><label>Type</label><select id="new-bill-type"><option>essential</option><option>optional</option><option>debt</option><option>subscription</option></select></div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:0"><label><input type="checkbox" id="new-bill-autopay" style="width:auto;margin-right:4px"> Auto-pay</label></div>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveBill()">Add Bill</button>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Income</h3></div>
+          <div id="income-list" class="scroll-inner"></div>
+          <div class="divider"></div>
+          <div class="form-row"><label>Income source</label><input type="text" id="new-income-name" placeholder="e.g. Salary"></div>
+          <div class="form-row"><label>Monthly amount</label><input type="number" id="new-income-amount" placeholder="2000"></div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveIncome()">Add Income</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== SUBSCRIPTIONS ===================== -->
+    <div id="mod-subscriptions" class="module">
+      <div class="section-header"><h2>Subscription & Renewal Tracker</h2></div>
+      <div class="card stat" style="margin-bottom:16px;display:inline-block;padding:12px 24px">
+        <div class="stat-val money-neg" id="sub-monthly-total">£0</div>
+        <div class="stat-label">Monthly total</div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div id="sub-list"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px">Add Subscription</h3>
+        <div class="form-row-inline">
+          <div><label>Name</label><input type="text" id="new-sub-name" placeholder="e.g. Netflix"></div>
+          <div><label>Cost (£/mo)</label><input type="number" id="new-sub-cost" placeholder="9.99"></div>
+          <div><label>Renews</label><input type="date" id="new-sub-date"></div>
+          <div><label>Decision</label><select id="new-sub-dec"><option>keep</option><option>cancel</option><option>review</option></select></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveSub()">Add</button>
+      </div>
+    </div>
+
+    <!-- ===================== BUDGET ===================== -->
+    <div id="mod-budget" class="module">
+      <div class="grid-4" style="margin-bottom:16px">
+        <div class="card stat"><div class="stat-val money-pos" id="budget-in">£0</div><div class="stat-label">Money In</div></div>
+        <div class="card stat"><div class="stat-val money-neg" id="budget-out">£0</div><div class="stat-label">Money Out</div></div>
+        <div class="card stat"><div class="stat-val" id="budget-left">£0</div><div class="stat-label">Left Over</div></div>
+        <div class="card stat"><div class="stat-val money-pos" id="budget-safe">£0</div><div class="stat-label">Safe to Spend</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>This Week's Spending</h3><button class="btn btn-primary btn-sm" onclick="addSpend()">+ Add</button></div>
+          <div id="spend-list" class="scroll-inner"></div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Spending Categories</h3></div>
+          <div id="budget-categories"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PAPERWORK ===================== -->
+    <div id="mod-paperwork" class="module">
+      <div class="section-header"><h2>Paperwork & Admin Hub</h2><button class="btn btn-primary btn-sm" onclick="addDoc()">+ Add Document</button></div>
+      <div class="pill-tabs">
+        <button class="pill-tab active" onclick="docTab(this,'all')">All</button>
+        <button class="pill-tab" onclick="docTab(this,'id')">IDs & Passports</button>
+        <button class="pill-tab" onclick="docTab(this,'medical')">Medical</button>
+        <button class="pill-tab" onclick="docTab(this,'school')">School</button>
+        <button class="pill-tab" onclick="docTab(this,'finance')">Finance</button>
+        <button class="pill-tab" onclick="docTab(this,'property')">Property</button>
+      </div>
+      <div class="card"><div id="docs-list"></div></div>
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin-bottom:12px">Add Document</h3>
+        <div class="form-row-inline">
+          <div><label>Document name</label><input type="text" id="new-doc-name" placeholder="e.g. Passport – Mum"></div>
+          <div><label>Category</label><select id="new-doc-cat"><option>id</option><option>medical</option><option>school</option><option>finance</option><option>property</option></select></div>
+        </div>
+        <div class="form-row-inline">
+          <div><label>Expiry / Review date</label><input type="date" id="new-doc-exp"></div>
+          <div><label>Location</label><input type="text" id="new-doc-loc" placeholder="Where is it stored?"></div>
+        </div>
+        <div class="form-row"><label>Next action</label><input type="text" id="new-doc-action" placeholder="e.g. Renew by March"></div>
+        <button class="btn btn-primary" onclick="saveDoc()">Save</button>
+      </div>
+    </div>
+
+    <!-- ===================== MORNING ROUTINE ===================== -->
+    <div id="mod-morning" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>🌅 Morning Routine</h3><button class="btn btn-ghost btn-sm" onclick="resetRoutine('morning')">Reset</button></div>
+          <div id="morning-steps"></div>
+          <div class="divider"></div>
+          <div class="tag tag-amber" style="margin-bottom:8px">⚡ Running Late? Skip to step:</div>
+          <select id="morning-skip" style="width:100%;margin-bottom:8px" onchange="skipToMorning(this.value)">
+            <option value="">— Select skip point —</option>
+          </select>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="new-morning-step" placeholder="Add step..." style="flex:1" onkeydown="if(event.key==='Enter')addRoutineStep('morning')">
+            <button class="btn btn-primary" onclick="addRoutineStep('morning')">Add</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Step Timer</h3></div>
+          <div class="timer-display" id="routine-timer">00:00</div>
+          <div style="display:flex;justify-content:center;gap:8px;margin:12px 0">
+            <button class="btn btn-primary" id="routine-timer-btn" onclick="toggleRoutineTimer()">▶ Start</button>
+            <button class="btn btn-ghost" onclick="resetRoutineTimer()">↺</button>
+          </div>
+          <div class="form-row"><label>Set minutes</label><input type="number" id="routine-timer-mins" value="2" min="1" max="60" onchange="resetRoutineTimer()"></div>
+          <div class="divider"></div>
+          <div class="card-sm">
+            <div style="font-size:12px;color:var(--text3);margin-bottom:6px">TODAY'S PROGRESS</div>
+            <div class="progress" style="margin-bottom:6px"><div class="progress-fill progress-green" id="morning-progress-bar" style="width:0%"></div></div>
+            <div id="morning-progress-text" style="font-size:12px;color:var(--text2)">0 of 0 steps done</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== EVENING ROUTINE ===================== -->
+    <div id="mod-evening" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>🌙 Evening Routine</h3><button class="btn btn-ghost btn-sm" onclick="resetRoutine('evening')">Reset</button></div>
+          <div id="evening-steps"></div>
+          <div class="divider"></div>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="new-evening-step" placeholder="Add step..." style="flex:1" onkeydown="if(event.key==='Enter')addRoutineStep('evening')">
+            <button class="btn btn-primary" onclick="addRoutineStep('evening')">Add</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Wind-Down Timeline</h3></div>
+          <div class="form-row"><label>Target sleep time</label><input type="time" id="sleep-time" value="22:30" oninput="updateWindDown()"></div>
+          <div id="wind-down-timeline" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== HABITS ===================== -->
+    <div id="mod-habits" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>Habit Stacks</h3><button class="btn btn-primary btn-sm" onclick="addHabitStack()">+ Add Stack</button></div>
+          <div id="habit-stacks"></div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Today's Habits</h3></div>
+          <div id="habits-today"></div>
+          <div class="divider"></div>
+          <h3 style="margin-bottom:10px">Add Habit</h3>
+          <div class="form-row"><label>Habit name</label><input type="text" id="new-habit-name" placeholder="e.g. 10 min walk"></div>
+          <div class="form-row"><label>Stack anchor (after I...)</label><input type="text" id="new-habit-anchor" placeholder="e.g. make my morning tea"></div>
+          <div class="form-row"><label>Tiny starter version</label><input type="text" id="new-habit-tiny" placeholder="e.g. Just put on trainers"></div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveHabit()">Add Habit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== ENERGY TRACKER ===================== -->
+    <div id="mod-energy" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>Today's Energy Log</h3><button class="btn btn-primary btn-sm" onclick="logEnergy()">Log Now</button></div>
+          <div class="form-row">
+            <label>Current energy (1–10)</label>
+            <div style="display:flex;align-items:center;gap:12px">
+              <input type="range" min="1" max="10" value="5" id="energy-log-slider" style="flex:1" oninput="document.getElementById('energy-log-val').textContent=this.value">
+              <span id="energy-log-val" style="font-weight:700;color:var(--accent);min-width:24px">5</span>
+            </div>
+          </div>
+          <div class="form-row"><label>Notes</label><textarea id="energy-notes" placeholder="Sleep, meds, overwhelm, food, noise..."></textarea></div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Suggested tasks for this energy level:</div>
+          <div id="energy-suggestions" class="card-sm"></div>
+          <div class="divider"></div>
+          <div id="energy-log-list" class="scroll-inner"></div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Energy & Spoons Profile</h3></div>
+          <div class="form-row"><label>How many hours of sleep?</label><input type="number" id="sleep-hrs" placeholder="7" min="0" max="24"></div>
+          <div class="form-row"><label>Meds taken today?</label>
+            <select id="meds-today"><option>Yes</option><option>No</option><option>Not applicable</option></select>
+          </div>
+          <div class="form-row"><label>Overwhelm level (1–5)</label>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost btn-sm" onclick="setOverwhelm(1)">1</button>
+              <button class="btn btn-ghost btn-sm" onclick="setOverwhelm(2)">2</button>
+              <button class="btn btn-ghost btn-sm" onclick="setOverwhelm(3)">3</button>
+              <button class="btn btn-ghost btn-sm" onclick="setOverwhelm(4)">4</button>
+              <button class="btn btn-ghost btn-sm" onclick="setOverwhelm(5)">5</button>
+            </div>
+          </div>
+          <div class="form-row"><label>Recovery mode needed?</label>
+            <select id="recovery-mode"><option>No – functioning OK</option><option>Mild – go slower today</option><option>Moderate – basics only</option><option>High – rest is the priority</option></select>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="saveEnergyProfile()">Save Profile</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== WORKDAY ===================== -->
+    <div id="mod-workday" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>Start of Day Checklist</h3><button class="btn btn-ghost btn-sm" onclick="resetRoutine('workday')">Reset</button></div>
+          <div id="workday-steps"></div>
+          <div class="divider"></div>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="new-workday-step" placeholder="Add step..." style="flex:1">
+            <button class="btn btn-primary" onclick="addRoutineStep('workday')">Add</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Context Switch Buffer</h3></div>
+          <div class="tag tag-amber" style="margin-bottom:12px">Leaving work → Entering home</div>
+          <div class="form-row"><label>🧠 Brain dump from work (park it here)</label>
+            <textarea id="work-parkout" placeholder="Unfinished thoughts, tomorrow's tasks, anything still spinning..."></textarea>
+          </div>
+          <div class="form-row"><label>📍 Work shutdown ritual</label>
+            <textarea id="work-shutdown" placeholder="What I did today. What's waiting. Close tabs."></textarea>
+          </div>
+          <div class="form-row"><label>🏠 Transition steps (entering home mode)</label>
+            <textarea id="home-entry" placeholder="Change clothes, drink water, 10 min quiet time..."></textarea>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveContextSwitch()">Save Buffer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== RELATIONSHIPS ===================== -->
+    <div id="mod-relationships" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>💞 Weekly Check-in</h3></div>
+          <div class="form-row"><label>How are we doing? (1–10)</label>
+            <div style="display:flex;align-items:center;gap:12px">
+              <input type="range" min="1" max="10" value="7" id="rel-score" style="flex:1" oninput="document.getElementById('rel-score-val').textContent=this.value">
+              <span id="rel-score-val" style="font-weight:700;color:var(--accent)">7</span>
+            </div>
+          </div>
+          <div class="form-row"><label>Wins this week 🏆</label><textarea id="rel-wins" placeholder="What's going well between us?"></textarea></div>
+          <div class="form-row"><label>Tensions to address 🌩️</label><textarea id="rel-tensions" placeholder="What needs to be said?"></textarea></div>
+          <div class="form-row"><label>One small thing I need this week</label><textarea id="rel-need" placeholder="Be specific. Be kind."></textarea></div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveCheckin()">Save Check-in</button>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Check-in History</h3></div>
+          <div id="checkin-history" class="scroll-inner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== CONFLICT ===================== -->
+    <div id="mod-conflict" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>🕊️ De-escalation Map</h3></div>
+          <div class="form-row"><label>Safe word / signal</label><input type="text" id="safe-word" placeholder="e.g. 'Pause' or a hand signal"></div>
+          <div class="form-row"><label>When I'm triggered, I need to…</label><textarea id="trigger-plan" placeholder="e.g. 5 min alone, walk, cold water"></textarea></div>
+          <div class="form-row"><label>Time-out rules (agree together)</label><textarea id="timeout-rules" placeholder="e.g. Max 30 min, must come back to talk"></textarea></div>
+          <div class="form-row"><label>Repair script (how I come back)</label><textarea id="repair-script" placeholder="What I say when I'm ready to reconnect"></textarea></div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveConflict()">Save Plan</button>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Pause Steps</h3></div>
+          <div class="sos-step">1. Say the safe word — no explanation needed</div>
+          <div class="sos-step">2. Go to separate spaces for agreed time</div>
+          <div class="sos-step">3. Regulate: breathe, move, water, dark room</div>
+          <div class="sos-step">4. When calm: write what you need, then return</div>
+          <div class="sos-step">5. Start with "I felt…" not "You always…"</div>
+          <div class="divider"></div>
+          <div id="conflict-saved" style="font-size:12px;color:var(--text2)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== LOVE & NEEDS ===================== -->
+    <div id="mod-needs" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom:14px">Person 1</h3>
+          <div class="form-row"><label>Name</label><input type="text" id="p1-name" placeholder="Name"></div>
+          <div class="form-row"><label>I feel loved when…</label><textarea id="p1-love" placeholder="e.g. quality time, physical touch, words of affirmation..."></textarea></div>
+          <div class="form-row"><label>I shut down when…</label><textarea id="p1-shutdown" placeholder="e.g. I'm criticised in front of others..."></textarea></div>
+          <div class="form-row"><label>My preferred support style</label><textarea id="p1-support" placeholder="e.g. Ask before advising. Just listen first."></textarea></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:14px">Person 2</h3>
+          <div class="form-row"><label>Name</label><input type="text" id="p2-name" placeholder="Name"></div>
+          <div class="form-row"><label>I feel loved when…</label><textarea id="p2-love" placeholder="Acts of service, time alone together..."></textarea></div>
+          <div class="form-row"><label>I shut down when…</label><textarea id="p2-shutdown" placeholder="e.g. I feel unheard or dismissed..."></textarea></div>
+          <div class="form-row"><label>My preferred support style</label><textarea id="p2-support" placeholder="e.g. Tell me what you need directly."></textarea></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:14px" onclick="saveNeeds()">Save Board</button>
+    </div>
+
+    <!-- ===================== FAMILY MEETING ===================== -->
+    <div id="mod-family-meeting" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>Meeting Agenda</h3><button class="btn btn-primary btn-sm" onclick="addAgendaItem()">+ Item</button></div>
+          <div id="agenda-list"></div>
+          <div class="divider"></div>
+          <div class="form-row"><label>Roles</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input type="text" id="role-chair" placeholder="Chair" style="flex:1">
+              <input type="text" id="role-notes" placeholder="Note-taker" style="flex:1">
+            </div>
+          </div>
+          <div class="form-row"><label>Date & Time</label>
+            <div style="display:flex;gap:8px">
+              <input type="date" id="meeting-date" style="flex:1">
+              <input type="time" id="meeting-time" style="flex:1">
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveMeeting()">Save Meeting</button>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Decisions & Actions</h3><button class="btn btn-primary btn-sm" onclick="addDecision()">+ Decision</button></div>
+          <div id="decisions-list" class="scroll-inner"></div>
+          <div class="divider"></div>
+          <div class="section-header"><h3>Previous Meetings</h3></div>
+          <div id="prev-meetings" class="scroll-inner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== KIDS ===================== -->
+    <div id="mod-kids" class="module">
+      <div class="pill-tabs">
+        <button class="pill-tab active" onclick="kidsTab(this,'schedule')">Visual Schedule</button>
+        <button class="pill-tab" onclick="kidsTab(this,'rewards')">Reward Chart</button>
+        <button class="pill-tab" onclick="kidsTab(this,'meltdown')">Meltdown Plan</button>
+        <button class="pill-tab" onclick="kidsTab(this,'bag')">School Bag</button>
+        <button class="pill-tab" onclick="kidsTab(this,'homework')">Homework</button>
+      </div>
+      <div id="kids-schedule" class="kids-tab">
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-header"><h3>Visual Schedule</h3><button class="btn btn-primary btn-sm" onclick="addKidsStep()">+ Step</button></div>
+            <div id="kids-schedule-list"></div>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:12px">Add Step</h3>
+            <div class="form-row"><label>Step (use simple language)</label><input type="text" id="new-kids-step" placeholder="e.g. 🎒 Get your school bag"></div>
+            <div class="form-row"><label>Emoji icon</label><input type="text" id="new-kids-emoji" placeholder="🎒" style="width:60px"></div>
+            <div class="form-row"><label>Time estimate (mins)</label><input type="number" id="new-kids-mins" placeholder="5"></div>
+            <button class="btn btn-primary" style="width:100%" onclick="saveKidsStep()">Add</button>
+          </div>
+        </div>
+      </div>
+      <div id="kids-rewards" class="kids-tab" style="display:none">
+        <div class="card">
+          <div class="section-header"><h3>⭐ Reward Chart</h3><button class="btn btn-primary btn-sm" onclick="addStar()">+ Star</button></div>
+          <div id="reward-chart"></div>
+          <div class="divider"></div>
+          <div class="form-row"><label>Stars for reward</label><input type="number" id="stars-target" placeholder="10" style="width:80px"></div>
+          <div class="form-row"><label>Reward</label><input type="text" id="stars-reward" placeholder="e.g. Choose movie night"></div>
+          <button class="btn btn-primary" onclick="saveRewardTarget()">Set Target</button>
+        </div>
+      </div>
+      <div id="kids-meltdown" class="kids-tab" style="display:none">
+        <div class="card">
+          <div class="section-header"><h3>Meltdown Support Plan</h3></div>
+          <div class="grid-2">
+            <div>
+              <div class="form-row"><label>Early warning signs</label><textarea id="meltdown-signs" placeholder="e.g. goes quiet, covers ears, rocks"></textarea></div>
+              <div class="form-row"><label>What helps in the moment</label><textarea id="meltdown-help" placeholder="e.g. Quiet room, weighted blanket, no talking"></textarea></div>
+            </div>
+            <div>
+              <div class="form-row"><label>What makes it worse</label><textarea id="meltdown-worse" placeholder="e.g. Raised voices, crowds, being touched"></textarea></div>
+              <div class="form-row"><label>Recovery time / needs</label><textarea id="meltdown-recovery" placeholder="e.g. 30 mins alone then gentle check-in"></textarea></div>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="saveMeltdown()">Save Plan</button>
+        </div>
+      </div>
+      <div id="kids-bag" class="kids-tab" style="display:none">
+        <div class="card">
+          <div class="section-header"><h3>🎒 School Bag Checklist</h3><button class="btn btn-ghost btn-sm" onclick="resetBagChecklist()">Reset</button></div>
+          <div id="bag-checklist"></div>
+          <div class="divider"></div>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="new-bag-item" placeholder="Add item..." style="flex:1" onkeydown="if(event.key==='Enter')addBagItem()">
+            <button class="btn btn-primary" onclick="addBagItem()">Add</button>
+          </div>
+        </div>
+      </div>
+      <div id="kids-homework" class="kids-tab" style="display:none">
+        <div class="card">
+          <div class="section-header"><h3>📚 Homework Tracker</h3><button class="btn btn-primary btn-sm" onclick="addHomework()">+ Add</button></div>
+          <div id="homework-list"></div>
+          <div class="divider"></div>
+          <div class="form-row-inline">
+            <div><label>Subject</label><input type="text" id="hw-subject" placeholder="Maths"></div>
+            <div><label>Task</label><input type="text" id="hw-task" placeholder="Pages 12–14"></div>
+            <div><label>Due</label><input type="date" id="hw-due"></div>
+          </div>
+          <button class="btn btn-primary" onclick="saveHomework()">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== SENSORY ===================== -->
+    <div id="mod-sensory" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>Sensory Profile</h3></div>
+          <div class="form-row"><label>Sensory sensitivities</label><textarea id="sensory-sens" placeholder="Sound, light, texture, smell, touch, crowds..."></textarea></div>
+          <div class="form-row"><label>Sensory needs (seeks)</label><textarea id="sensory-needs" placeholder="Movement, pressure, rhythm, quiet, dim light..."></textarea></div>
+          <div class="form-row"><label>Current state</label>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost btn-sm" id="sense-under" onclick="setSensoryState('understimulated',this)">🔇 Under</button>
+              <button class="btn btn-ghost btn-sm" id="sense-ok" onclick="setSensoryState('regulated',this)">✅ Regulated</button>
+              <button class="btn btn-ghost btn-sm" id="sense-over" onclick="setSensoryState('overstimulated',this)">🔊 Over</button>
+            </div>
+          </div>
+          <div id="sensory-plan" class="card-sm" style="margin-top:12px"></div>
+          <button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="saveSensory()">Save Profile</button>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Go-To Regulation Menu</h3><button class="btn btn-primary btn-sm" onclick="addRegActivity()">+ Add</button></div>
+          <div class="pill-tabs">
+            <button class="pill-tab active" onclick="regTab(this,'all')">All</button>
+            <button class="pill-tab" onclick="regTab(this,'under')">Understimulated</button>
+            <button class="pill-tab" onclick="regTab(this,'over')">Overstimulated</button>
+          </div>
+          <div id="reg-activities"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== MEDS ===================== -->
+    <div id="mod-meds" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>💊 Medication Tracker</h3><button class="btn btn-primary btn-sm" onclick="addMed()">+ Medication</button></div>
+          <div id="meds-list"></div>
+          <div class="divider"></div>
+          <h3 style="margin-bottom:10px">Add Medication</h3>
+          <div class="form-row-inline">
+            <div><label>Name</label><input type="text" id="new-med-name" placeholder="e.g. Elvanse 30mg"></div>
+            <div><label>Dose</label><input type="text" id="new-med-dose" placeholder="30mg"></div>
+            <div><label>Time</label><input type="time" id="new-med-time"></div>
+          </div>
+          <div class="form-row-inline">
+            <div><label>Refill due</label><input type="date" id="new-med-refill"></div>
+            <div><label>Prescriber</label><input type="text" id="new-med-prescriber" placeholder="Dr Smith"></div>
+          </div>
+          <button class="btn btn-primary" onclick="saveMed()">Add</button>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Health Log</h3><button class="btn btn-primary btn-sm" onclick="addHealthLog()">+ Log</button></div>
+          <div id="health-log" class="scroll-inner"></div>
+          <div class="divider"></div>
+          <div class="form-row"><label>Appointment</label><input type="text" id="new-appt" placeholder="e.g. GP – 12 Jun 3pm"></div>
+          <div class="form-row"><label>Questions for appointment</label><textarea id="appt-questions" placeholder="Write questions before you go..."></textarea></div>
+          <div class="form-row"><label>Side effect notes</label><textarea id="side-effects" placeholder="What have you noticed?"></textarea></div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveHealthLog()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== SOS ===================== -->
+    <div id="mod-sos" class="module">
+      <div class="notif" style="background:rgba(255,0,85,0.1);border-color:rgba(255,0,85,0.3)">
+        <span>🆘</span><span>You're overwhelmed. That's OK. Follow these steps.</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>Step 1: Stop & Breathe</h3></div>
+          <div class="sos-step">Take 3 slow breaths. In 4 counts, out 6 counts.</div>
+          <div class="sos-step">Say out loud: "I'm overwhelmed. That's information, not a crisis."</div>
+          <div class="sos-step">Put down or close whatever you're doing right now.</div>
+          <div class="divider"></div>
+          <div class="section-header"><h3>Step 2: Triage</h3></div>
+          <div class="sos-step">What absolutely MUST happen today? (max 1–2 things)</div>
+          <div class="form-row"><textarea id="sos-must" placeholder="List only the non-negotiables..."></textarea></div>
+          <div class="sos-step">What can move to tomorrow or later?</div>
+          <div class="form-row"><textarea id="sos-defer" placeholder="Things that feel urgent but aren't..."></textarea></div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Step 3: Ask for Help</h3></div>
+          <div class="form-row"><label>Script to ask partner/friend:</label>
+            <div class="card-sm" style="font-size:13px;color:var(--text2);line-height:1.6">
+              "I'm overwhelmed right now and need [X minutes / help with Y]. Can you [take the kids / hold dinner / just sit with me]? I'll be back on track by [time]."
+            </div>
+          </div>
+          <div class="form-row"><label>Customise your script</label><textarea id="sos-script" placeholder="Write your go-to help request..."></textarea></div>
+          <div class="divider"></div>
+          <div class="section-header"><h3>Emergency-Only List</h3></div>
+          <div id="sos-emergency-list"></div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input type="text" id="new-sos-item" placeholder="Emergency only task..." style="flex:1">
+            <button class="btn btn-primary" onclick="addSOSItem()">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== BODY DOUBLING ===================== -->
+    <div id="mod-bodydouble" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>Body Doubling Sessions</h3><button class="btn btn-primary btn-sm" onclick="addBDSession()">+ Schedule</button></div>
+          <div id="bd-sessions"></div>
+          <div class="divider"></div>
+          <h3 style="margin-bottom:10px">Add Session</h3>
+          <div class="form-row-inline">
+            <div><label>Date</label><input type="date" id="bd-date"></div>
+            <div><label>Time</label><input type="time" id="bd-time"></div>
+            <div><label>Duration</label><select id="bd-dur"><option>30 min</option><option>1 hour</option><option>2 hours</option></select></div>
+          </div>
+          <div class="form-row-inline">
+            <div><label>Type</label><select id="bd-type"><option>In-person</option><option>Video call</option><option>Online community</option></select></div>
+            <div><label>With</label><input type="text" id="bd-with" placeholder="Name or 'solo stream'"></div>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveBDSession()">Save</button>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Scripts & Setup</h3></div>
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            <span>📨 How to ask a friend</span><span>+</span>
+          </div>
+          <div class="accordion-body">
+            "Hey, I work better when someone's around. Would you be up for a 1-hour co-work session this week? We don't have to talk — just be on video together."
+          </div>
+          <div class="accordion-header" onclick="toggleAccordion(this)" style="margin-top:4px">
+            <span>📋 Session checklist</span><span>+</span>
+          </div>
+          <div class="accordion-body">
+            1. State your task out loud ("I'm going to...") <br>
+            2. Set a timer for the session <br>
+            3. Mute notifications <br>
+            4. Check in at halfway point <br>
+            5. Review what you did at the end
+          </div>
+          <div class="accordion-header" onclick="toggleAccordion(this)" style="margin-top:4px">
+            <span>🌐 Online communities</span><span>+</span>
+          </div>
+          <div class="accordion-body">
+            Focusmate.com — free body doubling sessions<br>
+            Flow Club — structured co-working<br>
+            ADHD subreddits — virtual study halls
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== DOPAMINE ===================== -->
+    <div id="mod-dopamine" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>🎮 Dopamine Menu</h3><button class="btn btn-primary btn-sm" onclick="addDopamineItem()">+ Add</button></div>
+          <div class="pill-tabs">
+            <button class="pill-tab active" onclick="dopTab(this,'all')">All</button>
+            <button class="pill-tab" onclick="dopTab(this,'quick')">Quick Wins</button>
+            <button class="pill-tab" onclick="dopTab(this,'fun')">Fun</button>
+            <button class="pill-tab" onclick="dopTab(this,'reward')">Rewards</button>
+          </div>
+          <div id="dopamine-list"></div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>If/Then Incentives</h3><button class="btn btn-primary btn-sm" onclick="addIfThen()">+ Add</button></div>
+          <div id="ifthen-list"></div>
+          <div class="divider"></div>
+          <div class="form-row"><label>If I complete…</label><input type="text" id="ifthen-task" placeholder="e.g. 30 min of admin"></div>
+          <div class="form-row"><label>Then I get to…</label><input type="text" id="ifthen-reward" placeholder="e.g. 20 min gaming"></div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveIfThen()">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== HOUSEHOLD INFO ===================== -->
+    <div id="mod-household-info" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom:14px">📡 Household Essentials</h3>
+          <div class="form-row"><label>Wi-Fi Network</label><input type="text" id="wifi-name" placeholder="Network name"></div>
+          <div class="form-row"><label>Wi-Fi Password</label><input type="password" id="wifi-pass" placeholder="Password"></div>
+          <div class="form-row"><label>Landlord / Agent</label><input type="text" id="landlord" placeholder="Name and number"></div>
+          <div class="form-row"><label>Boiler location & reset</label><textarea id="boiler-info" placeholder="Where is it? How to reset?"></textarea></div>
+          <div class="form-row"><label>Fuse box location</label><input type="text" id="fusebox" placeholder="e.g. Under stairs cupboard"></div>
+          <div class="form-row"><label>Water stopcock location</label><input type="text" id="stopcock" placeholder="e.g. Under kitchen sink"></div>
+          <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="saveHouseholdInfo()">Save</button>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Important Contacts</h3><button class="btn btn-primary btn-sm" onclick="addContact()">+ Add</button></div>
+          <div id="contacts-list" class="scroll-inner"></div>
+          <div class="divider"></div>
+          <div class="form-row-inline">
+            <div><label>Name</label><input type="text" id="new-contact-name" placeholder="GP Surgery"></div>
+            <div><label>Number</label><input type="text" id="new-contact-num" placeholder="01234 567890"></div>
+            <div><label>Category</label><select id="new-contact-cat"><option>Medical</option><option>School</option><option>Emergency</option><option>Utility</option><option>Neighbour</option><option>Family</option></select></div>
+          </div>
+          <button class="btn btn-primary" onclick="saveContact()">Add Contact</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== EMERGENCY ===================== -->
+    <div id="mod-emergency" class="module">
+      <div class="notif" style="background:rgba(255,0,85,0.08);border-color:rgba(255,0,85,0.2)">
+        <span>🚨</span><span>Keep this section reviewed and updated. Share it with a trusted adult in your household.</span>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3 style="margin-bottom:12px;color:var(--red)">🏥 Medical Emergency</h3>
+          <div class="sos-step">1. Call 999 (UK) or 112</div>
+          <div class="sos-step">2. State location clearly</div>
+          <div class="sos-step">3. Allergies / conditions: <input type="text" id="med-allergies" placeholder="Enter here" style="margin-top:4px"></div>
+          <div class="form-row" style="margin-top:8px"><label>Nearest A&E</label><input type="text" id="nearest-ae" placeholder="Hospital name and address"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px;color:var(--amber)">🧠 Mental Health Crisis</h3>
+          <div class="sos-step">Samaritans: 116 123 (24/7)</div>
+          <div class="sos-step">Crisis line: 0800 138 1000</div>
+          <div class="sos-step">NHS 111 – mental health option</div>
+          <div class="form-row" style="margin-top:8px"><label>Personal crisis plan</label><textarea id="crisis-plan" placeholder="What helps me. Who to call. Where to go."></textarea></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px;color:var(--blue)">💰 Financial Emergency</h3>
+          <div class="sos-step">StepChange: 0800 138 1111</div>
+          <div class="sos-step">Citizens Advice: 0800 144 8848</div>
+          <div class="form-row" style="margin-top:8px"><label>Emergency fund location</label><input type="text" id="emergency-fund" placeholder="Account or location"></div>
+          <div class="form-row"><label>First steps if in crisis</label><textarea id="financial-steps" placeholder="Who to call first, what to pause..."></textarea></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:14px" onclick="saveEmergency()">Save Emergency Plans</button>
+    </div>
+
+    <!-- ===================== TRAVEL ===================== -->
+    <div id="mod-travel" class="module">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header"><h3>✈️ Trip Packing List</h3><button class="btn btn-ghost btn-sm" onclick="resetPackingList()">Reset</button></div>
+          <div id="packing-list"></div>
+          <div class="divider"></div>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="new-pack-item" placeholder="Add to packing list..." style="flex:1" onkeydown="if(event.key==='Enter')addPackItem()">
+            <button class="btn btn-primary" onclick="addPackItem()">Add</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-header"><h3>Routine Disruption Planner</h3></div>
+          <div class="form-row"><label>What will be different?</label><textarea id="travel-diff" placeholder="Schedule, food, environment, noise, people..."></textarea></div>
+          <div class="form-row"><label>What stays the same?</label><textarea id="travel-same" placeholder="Your anchor routines, non-negotiables..."></textarea></div>
+          <div class="form-row"><label>Script for kids/partner</label><textarea id="travel-script" placeholder="How to explain the change and what to expect..."></textarea></div>
+          <div class="form-row"><label>Emergency supplies to bring</label><textarea id="travel-emergency" placeholder="Meds, sensory kit, comfort items..."></textarea></div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveTravel()">Save Plan</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ===================== GUIDE OVERLAY ===================== -->
+<div id="guide-overlay" style="display:none">
+  <div id="guide-modal">
+    <div class="guide-progress" id="guide-dots"></div>
+
+    <!-- STEP 1: Welcome -->
+    <div class="guide-step active" id="gstep-1">
+      <div style="font-size:36px;margin-bottom:12px">🏠</div>
+      <h2 style="font-size:22px;font-weight:700;margin-bottom:8px">Welcome to NovaHEART Home OS</h2>
+      <p style="color:var(--text2);line-height:1.7;margin-bottom:16px">This is your family's command centre — built specifically for ADHD households. Everything in one place. No overwhelm, no shame, no productivity hustle. Just support.</p>
+      <div class="guide-tip">💡 <strong>Sample data is loaded</strong> in every section so you can see how it works. Delete anything that doesn't fit — it's all yours.</div>
+      <div class="guide-tip">🎨 Use the <strong>🌙 Dark / ☀️ Light toggle</strong> in the top-right corner to switch themes any time.</div>
+      <p style="color:var(--text3);font-size:12px">This guide takes about 2 minutes. You can reopen it any time via the <strong>📖 Guide</strong> button.</p>
+    </div>
+
+    <!-- STEP 2: Navigation -->
+    <div class="guide-step" id="gstep-2">
+      <div style="font-size:36px;margin-bottom:12px">🗺️</div>
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:12px">Finding your way around</h2>
+      <p style="color:var(--text2);line-height:1.7;margin-bottom:14px">The sidebar on the left has <strong>6 sections</strong>. Click any item to open that tool.</p>
+      <div class="guide-section-card"><div class="g-icon">⚡</div><div><h4>Core — start here daily</h4><p>Dashboard, Calendar, Task Master, Focus Session, Weekly Reset. These are your everyday tools.</p></div></div>
+      <div class="guide-section-card"><div class="g-icon">🍽️</div><div><h4>Household</h4><p>Meal planning, pantry, shopping lists, zone cleaning, and home maintenance.</p></div></div>
+      <div class="guide-section-card"><div class="g-icon">💸</div><div><h4>Money & Admin</h4><p>Bills, subscriptions, budget snapshot, and paperwork hub. All your admin in one place.</p></div></div>
+    </div>
+
+    <!-- STEP 3: More sections -->
+    <div class="guide-step" id="gstep-3">
+      <div style="font-size:36px;margin-bottom:12px">👨‍👩‍👧</div>
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:12px">The rest of the system</h2>
+      <div class="guide-section-card"><div class="g-icon">🌅</div><div><h4>Routines</h4><p>Morning and evening step-by-step routines with timers, workday planner, habit stacks, and energy tracker.</p></div></div>
+      <div class="guide-section-card"><div class="g-icon">💞</div><div><h4>Family</h4><p>Relationship check-ins, de-escalation plans, love languages board, family meetings, and kids' routines.</p></div></div>
+      <div class="guide-section-card"><div class="g-icon">🧠</div><div><h4>ADHD Support</h4><p>Sensory planner, medication tracker, <strong>Overload SOS</strong> (go here when overwhelmed), body doubling, dopamine menu.</p></div></div>
+      <div class="guide-section-card"><div class="g-icon">🚨</div><div><h4>Info & Safety</h4><p>Household contacts, emergency plans, travel packing lists.</p></div></div>
+    </div>
+
+    <!-- STEP 4: How to use daily -->
+    <div class="guide-step" id="gstep-4">
+      <div style="font-size:36px;margin-bottom:12px">☀️</div>
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:12px">A simple daily flow</h2>
+      <p style="color:var(--text2);margin-bottom:14px">You don't need to use everything every day. Here's a gentle starting rhythm:</p>
+      <div class="guide-tip">🌅 <strong>Morning:</strong> Open Dashboard → do your mood check-in → pick your top 3 tasks → open Morning Routine and tick off steps.</div>
+      <div class="guide-tip">🎯 <strong>During the day:</strong> Use Focus Session for deep work. Move tasks between Now / Next / Later / Delegate as your energy shifts.</div>
+      <div class="guide-tip">🌙 <strong>Evening:</strong> Open Evening Routine → tick off wind-down steps → brain dump anything still spinning in your head.</div>
+      <div class="guide-tip">🔄 <strong>Once a week:</strong> Open Weekly Reset → reflect → plan next week → log your wins.</div>
+    </div>
+
+    <!-- STEP 5: Key features -->
+    <div class="guide-step" id="gstep-5">
+      <div style="font-size:36px;margin-bottom:12px">💾</div>
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:12px">Good to know</h2>
+      <div class="guide-section-card"><div class="g-icon">💾</div><div><h4>Everything saves automatically</h4><p>Your data is stored in your browser (localStorage). Nothing is sent anywhere. It's private, offline-capable, and instant.</p></div></div>
+      <div class="guide-section-card"><div class="g-icon">🗑️</div><div><h4>Delete the sample data</h4><p>Every section has sample entries to show you how it works. Just hit the × button on anything you don't need.</p></div></div>
+      <div class="guide-section-card"><div class="g-icon">🆘</div><div><h4>Overload SOS is always there</h4><p>If you're overwhelmed, click SOS in the sidebar. It walks you through a simple triage process — no thinking required.</p></div></div>
+      <div class="guide-section-card"><div class="g-icon">📱</div><div><h4>Works on mobile too</h4><p>Open this file on your phone browser for on-the-go access. Pin it to your home screen for app-like use.</p></div></div>
+      <p style="color:var(--text3);font-size:12px;margin-top:14px">You're all set. Start wherever feels easiest — even just one section is enough. 💜</p>
+    </div>
+
+    <!-- NAV -->
+    <div class="guide-nav">
+      <button class="btn btn-ghost" id="guide-back-btn" onclick="guideNav(-1)" style="visibility:hidden">← Back</button>
+      <span id="guide-step-counter" style="font-size:12px;color:var(--text3)">1 of 5</span>
+      <button class="btn btn-primary" id="guide-next-btn" onclick="guideNav(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// CORE UTILITIES
+// ─────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const LS = {
+  get: k => { try { return JSON.parse(localStorage.getItem('nhOS_'+k)) } catch(e) { return null } },
+  set: (k,v) => localStorage.setItem('nhOS_'+k, JSON.stringify(v)),
+  del: k => localStorage.removeItem('nhOS_'+k)
+};
+
+// Module titles
+const TITLES = {
+  dashboard:'Dashboard',calendar:'Calendar',tasks:'Task Master',focus:'Focus Session',weekly:'Weekly Reset',
+  meals:'Meal Planner',pantry:'Pantry Tracker',shopping:'Shopping Lists',chores:'Zone Cleaning',maintenance:'Home Maintenance',
+  bills:'Bill Tracker',subscriptions:'Subscriptions',budget:'Budget Snapshot',paperwork:'Paperwork Hub',
+  morning:'Morning Routine',evening:'Evening Routine',habits:'Habit Scaffolding',energy:'Energy Tracker',workday:'Workday Planner',
+  relationships:'Relationship Check-in',conflict:'De-escalation Map',needs:'Love & Needs Board','family-meeting':'Family Meeting',kids:'Kids Routines',
+  sensory:'Sensory Planner',meds:'Meds & Health',sos:'Overload SOS',bodydouble:'Body Doubling',dopamine:'Dopamine Menu',
+  'household-info':'Household Info',emergency:'Emergency Plans',travel:'Travel Planner'
+};
+
+function nav(id) {
+  document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+  const mod = $('mod-'+id);
+  if(mod) mod.classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(b => {
+    if(b.getAttribute('onclick') && b.getAttribute('onclick').includes("'"+id+"'")) b.classList.add('active');
+  });
+  $('page-title').textContent = TITLES[id] || id;
+  // Refresh modules on nav
+  if(id==='dashboard') refreshDashboard();
+  if(id==='calendar') renderCalendar();
+  if(id==='tasks') renderTasks();
+  if(id==='bills') renderBills();
+  if(id==='meals') renderMeals();
+  if(id==='pantry') renderPantry('all');
+  if(id==='shopping') renderShopping();
+  if(id==='chores') renderChores();
+  if(id==='maintenance') renderMaintenance('all');
+  if(id==='morning') renderRoutine('morning');
+  if(id==='evening') { renderRoutine('evening'); updateWindDown(); }
+  if(id==='habits') renderHabits();
+  if(id==='energy') renderEnergyLog();
+  if(id==='subscriptions') renderSubs();
+  if(id==='paperwork') renderDocs('all');
+  if(id==='meds') renderMeds();
+  if(id==='dopamine') renderDopamine('all');
+  if(id==='kids') renderKidsSchedule();
+  if(id==='household-info') loadHouseholdInfo();
+  if(id==='sos') renderSOSList();
+  if(id==='sensory') renderRegActivities('all');
+  if(id==='family-meeting') renderMeeting();
+  if(id==='relationships') renderCheckinHistory();
+  if(id==='bodydouble') renderBDSessions();
+  if(id==='budget') renderBudget();
+  if(id==='travel') renderPacking();
+}
+
+// Set today date
+const now = new Date();
+const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+$('today-tag').textContent = `${dayNames[now.getDay()]}, ${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+
+function resetDay() {
+  if(!confirm('Reset today\'s check-ins and routine progress?')) return;
+  LS.set('today_mood','');
+  LS.set('today_energy','');
+  renderRoutine('morning');
+  refreshDashboard();
+}
+
+// ─────────────────────────────────────────────
+// DASHBOARD
+// ─────────────────────────────────────────────
+function refreshDashboard() {
+  // Load tasks
+  const tasks = LS.get('tasks') || [];
+  const todayTasks = tasks.filter(t => t.bucket === 'now');
+  const doneTasks = todayTasks.filter(t => t.done);
+  $('dash-tasks-count').textContent = todayTasks.length;
+  $('dash-done-count').textContent = doneTasks.length;
+  // Bills due
+  const bills = LS.get('bills') || [];
+  const upcoming = bills.filter(b => {
+    const d = new Date(); const due = new Date(d.getFullYear(), d.getMonth(), b.day);
+    return due >= d && due <= new Date(d.getTime() + 7*24*3600*1000);
+  });
+  $('dash-bills-count').textContent = upcoming.length;
+  // Energy
+  const ev = LS.get('today_energy');
+  $('dash-energy-val').textContent = ev || '–';
+  // Top 3
+  const top3 = todayTasks.slice(0,3);
+  if(top3.length) {
+    $('dash-top3').innerHTML = top3.map(t => `<div class="check-item ${t.done?'done':''}">
+      <input type="checkbox" ${t.done?'checked':''} onchange="toggleTaskDone('${t.id}',this.checked)">
+      <span>${t.text}</span>
+      <span class="tag ${t.energy==='high'?'tag-red':t.energy==='med'?'tag-amber':'tag-green'}" style="margin-left:auto">⚡${t.energy||'low'}</span>
+    </div>`).join('');
+  } else {
+    $('dash-top3').innerHTML = '<div class="empty"><div class="empty-icon">✅</div>Add tasks to "Now" to see them here</div>';
+  }
+  // Quick wins
+  renderQuickWins();
+  // Brain dump
+  const bd = LS.get('brain_dump');
+  if(bd) $('brain-dump').value = bd;
+  // Mood
+  const mood = LS.get('today_mood');
+  if(mood) {
+    document.querySelectorAll('.mood-btn').forEach(b => {
+      b.classList.toggle('selected', b.textContent.trim() === mood.emoji);
+    });
+  }
+  const en = LS.get('today_energy');
+  if(en) {
+    $('energy-slider').value = en;
+    $('energy-val-label').textContent = en;
+  }
+}
+
+function setMood(el, emoji) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  const cur = LS.get('today_mood') || {};
+  LS.set('today_mood', {...cur, emoji});
+}
+function updateEnergySlider(v) {
+  $('energy-val-label').textContent = v;
+}
+function saveMood() {
+  const emoji = document.querySelector('.mood-btn.selected')?.textContent.trim() || '';
+  const energy = $('energy-slider').value;
+  const note = $('mood-note').value;
+  LS.set('today_mood', {emoji, energy, note, date: new Date().toISOString()});
+  LS.set('today_energy', energy);
+  $('dash-energy-val').textContent = energy;
+  $('dash-notif-text').textContent = `Check-in saved. Energy: ${energy}/10 ${emoji}`;
+}
+function addQuickWin() {
+  const text = prompt('Quick win:');
+  if(!text) return;
+  const wins = LS.get('quick_wins') || [];
+  wins.push({id:Date.now(), text, done:false, date:now.toDateString()});
+  LS.set('quick_wins', wins);
+  renderQuickWins();
+}
+function renderQuickWins() {
+  const wins = (LS.get('quick_wins')||[]).filter(w => w.date === now.toDateString());
+  $('quick-wins-list').innerHTML = wins.length ? wins.map(w => `
+    <div class="check-item ${w.done?'done':''}">
+      <input type="checkbox" ${w.done?'checked':''} onchange="toggleWin(${w.id},this.checked)">
+      <span>${w.text}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteWin(${w.id})" style="margin-left:auto">×</button>
+    </div>`).join('') : '<div style="color:var(--text3);font-size:12px">Log your wins here — anything counts</div>';
+}
+function toggleWin(id, done) {
+  const wins = LS.get('quick_wins') || [];
+  const w = wins.find(w => w.id === id);
+  if(w) w.done = done;
+  LS.set('quick_wins', wins);
+  renderQuickWins();
+}
+function deleteWin(id) {
+  LS.set('quick_wins', (LS.get('quick_wins')||[]).filter(w => w.id !== id));
+  renderQuickWins();
+}
+function saveBrainDump() { LS.set('brain_dump', $('brain-dump').value); }
+function clearBrainDump() { $('brain-dump').value = ''; LS.del('brain_dump'); }
+function moveBrainToTasks() {
+  const text = $('brain-dump').value.trim();
+  if(!text) return;
+  const lines = text.split('\n').filter(l => l.trim());
+  const tasks = LS.get('tasks') || [];
+  lines.forEach(l => tasks.push({id:Date.now()+Math.random(), text:l.trim(), bucket:'next', energy:'med', mins:0, done:false, created:new Date().toISOString()}));
+  LS.set('tasks', tasks);
+  clearBrainDump();
+  alert('Tasks added to "Next" bucket!');
+}
+
+// ─────────────────────────────────────────────
+// CALENDAR
+// ─────────────────────────────────────────────
+let calDate = new Date(now.getFullYear(), now.getMonth(), 1);
+let calSelected = now;
+
+function renderCalendar() {
+  const hd = $('cal-header-row');
+  hd.innerHTML = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-day-header">${d}</div>`).join('');
+  const grid = $('cal-grid');
+  const y = calDate.getFullYear(), m = calDate.getMonth();
+  $('cal-month-label').textContent = `${monthNames[m]} ${y}`;
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const events = LS.get('events') || [];
+  let html = '';
+  for(let i=0; i<firstDay; i++) html += '<div></div>';
+  for(let d=1; d<=daysInMonth; d++) {
+    const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const hasEv = events.some(e => e.date === dateStr);
+    const isToday = d === now.getDate() && m === now.getMonth() && y === now.getFullYear();
+    const isSel = d === calSelected.getDate() && m === calSelected.getMonth() && y === calSelected.getFullYear();
+    html += `<div class="cal-cell ${isToday?'today':''} ${isSel&&!isToday?'active':''} ${hasEv?'has-event':''}" onclick="selectCalDay(${d})" style="${isSel&&!isToday?'outline:2px solid var(--accent)':''}">${d}</div>`;
+  }
+  grid.innerHTML = html;
+  renderCalEvents();
+  const today = `${y}-${String(m+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  $('new-event-date').value = `${y}-${String(m+1).padStart(2,'0')}-${String(calSelected.getDate()).padStart(2,'0')}`;
+}
+function selectCalDay(d) {
+  calSelected = new Date(calDate.getFullYear(), calDate.getMonth(), d);
+  renderCalendar();
+}
+function calPrev() { calDate = new Date(calDate.getFullYear(), calDate.getMonth()-1, 1); renderCalendar(); }
+function calNext() { calDate = new Date(calDate.getFullYear(), calDate.getMonth()+1, 1); renderCalendar(); }
+function calToday() { calDate = new Date(now.getFullYear(), now.getMonth(), 1); calSelected = now; renderCalendar(); }
+function renderCalEvents() {
+  const dateStr = `${calSelected.getFullYear()}-${String(calSelected.getMonth()+1).padStart(2,'0')}-${String(calSelected.getDate()).padStart(2,'0')}`;
+  $('cal-selected-label').textContent = `Events – ${calSelected.getDate()} ${monthNames[calSelected.getMonth()]}`;
+  const events = (LS.get('events')||[]).filter(e => e.date === dateStr);
+  $('cal-events-list').innerHTML = events.length ? events.map(e => `
+    <div class="list-item">
+      <span class="tag tag-${e.color}">${e.time||'All day'}</span>
+      <span style="flex:1">${e.title}</span>
+      <button class="btn btn-ghost btn-sm" onclick="delEvent('${e.id}')">×</button>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">📅</div>No events this day</div>';
+}
+function addEvent() { saveEvent(); }
+function saveEvent() {
+  const title = $('new-event-title').value.trim();
+  if(!title) return;
+  const events = LS.get('events') || [];
+  events.push({id:Date.now(), title, date:$('new-event-date').value, time:$('new-event-time').value, color:$('new-event-color').value});
+  LS.set('events', events);
+  $('new-event-title').value = '';
+  renderCalendar();
+}
+function delEvent(id) {
+  LS.set('events', (LS.get('events')||[]).filter(e => String(e.id)!==String(id)));
+  renderCalEvents();
+  renderCalendar();
+}
+
+// ─────────────────────────────────────────────
+// TASKS
+// ─────────────────────────────────────────────
+let dragId = null;
+function addTask() {
+  const text = $('new-task-input').value.trim();
+  if(!text) return;
+  const tasks = LS.get('tasks') || [];
+  tasks.push({id:Date.now(), text, bucket:$('new-task-bucket').value, energy:$('new-task-energy').value, mins:parseInt($('new-task-mins').value)||0, done:false, created:new Date().toISOString()});
+  LS.set('tasks', tasks);
+  $('new-task-input').value = '';
+  renderTasks();
+}
+function renderTasks() {
+  const tasks = LS.get('tasks') || [];
+  const buckets = ['now','next','later','delegate'];
+  buckets.forEach(b => {
+    const col = $('col-'+b);
+    const bt = tasks.filter(t => t.bucket === b);
+    $(b+'-count').textContent = bt.length;
+    col.innerHTML = bt.map(t => `
+      <div class="kanban-card ${t.done?'done':''}" draggable="true" ondragstart="dragStart('${t.id}')" id="task-${t.id}">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+          <input type="checkbox" ${t.done?'checked':''} onchange="toggleTaskDone('${t.id}',this.checked)" style="width:14px;height:14px;accent-color:var(--accent)">
+          <span style="${t.done?'text-decoration:line-through;color:var(--text3)':''}flex:1;font-size:12px">${t.text}</span>
+        </div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <span class="tag ${t.energy==='high'?'tag-red':t.energy==='med'?'tag-amber':'tag-green'}" style="font-size:10px">⚡${t.energy}</span>
+          ${t.mins?`<span class="tag tag-blue" style="font-size:10px">⏱${t.mins}m</span>`:''}
+          <button class="btn btn-ghost btn-sm" style="margin-left:auto;padding:1px 6px;font-size:10px" onclick="deleteTask('${t.id}')">×</button>
+        </div>
+      </div>`).join('');
+  });
+  refreshDashboard();
+}
+function dragStart(id) { dragId = id; }
+function dragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+function drop(e, bucket) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const tasks = LS.get('tasks') || [];
+  const t = tasks.find(t => String(t.id) === String(dragId));
+  if(t) { t.bucket = bucket; LS.set('tasks', tasks); renderTasks(); }
+}
+document.addEventListener('dragend', () => document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over')));
+function toggleTaskDone(id, done) {
+  const tasks = LS.get('tasks') || [];
+  const t = tasks.find(t => String(t.id) === String(id));
+  if(t) { t.done = done; LS.set('tasks', tasks); renderTasks(); }
+}
+function deleteTask(id) {
+  LS.set('tasks', (LS.get('tasks')||[]).filter(t => String(t.id) !== String(id)));
+  renderTasks();
+}
+
+// ─────────────────────────────────────────────
+// FOCUS TIMER
+// ─────────────────────────────────────────────
+let focusTimer = null, focusSecs = 25*60, focusRunning = false, focusTotal = 25*60, focusSessions = 0;
+function setTimerMode(el, secs, label) {
+  document.querySelectorAll('.pill-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  focusTotal = secs; focusSecs = secs; focusRunning = false;
+  clearInterval(focusTimer);
+  $('timer-btn').textContent = '▶ Start';
+  updateTimerDisplay();
+}
+function toggleTimer() {
+  if(focusRunning) {
+    clearInterval(focusTimer); focusRunning = false; $('timer-btn').textContent = '▶ Resume';
+  } else {
+    focusRunning = true; $('timer-btn').textContent = '⏸ Pause';
+    focusTimer = setInterval(() => {
+      focusSecs--;
+      updateTimerDisplay();
+      if(focusSecs <= 0) {
+        clearInterval(focusTimer); focusRunning = false;
+        focusSessions++; $('timer-session-label').textContent = `Session ${focusSessions} complete!`;
+        $('timer-btn').textContent = '▶ Start';
+        logFocusSession();
+        focusSecs = focusTotal;
+        updateTimerDisplay();
+        // Browser notification if supported
+        if('Notification' in window && Notification.permission === 'granted') new Notification('Session complete! 🎯');
+      }
+    }, 1000);
+  }
+}
+function resetTimer() {
+  clearInterval(focusTimer); focusRunning = false; focusSecs = focusTotal;
+  $('timer-btn').textContent = '▶ Start'; updateTimerDisplay();
+}
+function updateTimerDisplay() {
+  const m = Math.floor(focusSecs/60), s = focusSecs%60;
+  $('timer-display').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function logFocusSession() {
+  const task = $('focus-task').value || 'Unnamed task';
+  const done = $('focus-done').value || '';
+  const log = LS.get('focus_log') || [];
+  log.unshift({time:new Date().toLocaleTimeString(), task, done, date:new Date().toLocaleDateString()});
+  LS.set('focus_log', log.slice(0,50));
+  renderFocusLog();
+}
+function renderFocusLog() {
+  const log = LS.get('focus_log') || [];
+  $('focus-log').innerHTML = log.length ? log.map(l => `
+    <div class="list-item">
+      <span class="tag tag-green">✓</span>
+      <div style="flex:1"><div style="font-size:12px">${l.task}</div><div style="font-size:11px;color:var(--text3)">${l.date} ${l.time}</div></div>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">🎯</div>Complete sessions to see them here</div>';
+}
+function clearFocusLog() { LS.del('focus_log'); renderFocusLog(); }
+
+// ─────────────────────────────────────────────
+// WEEKLY RESET
+// ─────────────────────────────────────────────
+function saveWeekly() {
+  const data = {worked:$('wk-worked').value,didnt:$('wk-didnt').value,hard:$('wk-hard').value,wins:$('wk-wins').value,priorities:$('wk-priorities').value,letgo:$('wk-letgo').value,routine:$('wk-routine').value,selfcare:$('wk-selfcare').value,date:new Date().toLocaleDateString()};
+  const all = LS.get('weekly_reviews') || [];
+  all.unshift(data);
+  LS.set('weekly_reviews', all.slice(0,52));
+  alert('Weekly review saved ✓');
+}
+function loadWeekly() {
+  const all = LS.get('weekly_reviews') || [];
+  if(!all.length) { alert('No previous reviews saved.'); return; }
+  const d = all[0];
+  ['worked','didnt','hard','wins','priorities','letgo','routine','selfcare'].forEach(k => $('wk-'+k).value = d[k]||'');
+}
+
+// ─────────────────────────────────────────────
+// MEALS
+// ─────────────────────────────────────────────
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MEAL_TIMES = ['Breakfast','Lunch','Dinner'];
+function renderMeals() {
+  const meals = LS.get('meals') || {};
+  let html = '<div style="display:grid;grid-template-columns:auto repeat(7,1fr);gap:6px">';
+  html += '<div></div>' + DAYS.map(d=>`<div style="text-align:center;font-size:11px;color:var(--text3);text-transform:uppercase">${d}</div>`).join('');
+  MEAL_TIMES.forEach(mt => {
+    html += `<div style="font-size:11px;color:var(--text2);display:flex;align-items:center;padding-right:8px">${mt}</div>`;
+    DAYS.forEach(day => {
+      const key = `${day}-${mt}`;
+      const val = meals[key] || '';
+      html += `<div class="card-sm" style="padding:6px;cursor:pointer;min-height:44px" onclick="editMeal('${key}')" title="Click to edit">
+        <div style="font-size:11px;color:${val?'var(--text)':'var(--text3)'}">${val||'+'}</div>
+      </div>`;
+    });
+  });
+  html += '</div>';
+  $('meal-board').innerHTML = html;
+  renderMealTemplates('all');
+}
+function editMeal(key) {
+  const meals = LS.get('meals') || {};
+  const templates = LS.get('meal_templates') || [];
+  const current = meals[key] || '';
+  const opts = templates.map(t => t.name).join('\n');
+  const val = prompt(`Meal for ${key.replace('-',' ')}:\n\nTemplates:\n${opts||'(none saved yet)'}\n\nEnter meal:`, current);
+  if(val !== null) { meals[key] = val; LS.set('meals', meals); renderMeals(); }
+}
+function renderMealTemplates(filter) {
+  const templates = (LS.get('meal_templates')||[]).filter(t => filter==='all' || t.type===filter);
+  $('meal-templates').innerHTML = templates.length ? templates.map(t => `
+    <div class="list-item">
+      <span class="tag ${t.type==='low-spoons'?'tag-teal':t.type==='batch'?'tag-accent':'tag-green'}">${t.type}</span>
+      <span style="flex:1">${t.name}</span>
+      ${t.mins?`<span style="font-size:11px;color:var(--text3)">${t.mins}m</span>`:''}
+      <button class="btn btn-ghost btn-sm" onclick="deleteMealTemplate(${t.id})">×</button>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">🍽️</div>No templates yet</div>';
+}
+function mealFilterTab(el, filter) {
+  document.querySelectorAll('#mod-meals .pill-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderMealTemplates(filter);
+}
+function saveMealTemplate() {
+  const name = $('new-meal-name').value.trim();
+  if(!name) return;
+  const templates = LS.get('meal_templates') || [];
+  templates.push({id:Date.now(), name, type:$('new-meal-type').value, mins:parseInt($('new-meal-mins').value)||0});
+  LS.set('meal_templates', templates);
+  $('new-meal-name').value = '';
+  renderMealTemplates('all');
+}
+function clearMeals() { if(confirm('Clear the meal board?')) { LS.del('meals'); renderMeals(); } }
+function deleteMealTemplate(id) {
+  LS.set('meal_templates', (LS.get('meal_templates')||[]).filter(t => t.id !== id));
+  renderMealTemplates('all');
+}
+function addMealTemplate() { $('new-meal-name').focus(); }
+
+// ─────────────────────────────────────────────
+// PANTRY
+// ─────────────────────────────────────────────
+function renderPantry(filter) {
+  const items = LS.get('pantry') || [];
+  const today = new Date();
+  const filtered = items.filter(i => {
+    if(filter==='all') return true;
+    if(filter==='use-first') return i.cat==='use-first';
+    if(filter==='expiring') {
+      if(!i.exp) return false;
+      const exp = new Date(i.exp);
+      return exp <= new Date(today.getTime() + 5*24*3600*1000);
+    }
+    if(filter==='staples') return i.cat==='staples';
+    return true;
+  });
+  $('pantry-list').innerHTML = filtered.length ? filtered.map(i => {
+    const exp = i.exp ? new Date(i.exp) : null;
+    const expiring = exp && exp <= new Date(today.getTime() + 5*24*3600*1000);
+    return `<div class="list-item">
+      <span class="tag ${i.cat==='use-first'?'tag-red':i.cat==='staples'?'tag-green':'tag-blue'}">${i.loc}</span>
+      <div style="flex:1">
+        <div>${i.name} <span style="color:var(--text3);font-size:11px">${i.qty||''}</span></div>
+        ${exp?`<div style="font-size:11px;color:${expiring?'var(--red)':'var(--text3)'}">Exp: ${i.exp}</div>`:''}
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="deletePantryItem(${i.id})">×</button>
+    </div>`;
+  }).join('') : '<div class="empty"><div class="empty-icon">🥫</div>Nothing here</div>';
+}
+function pantryTab(el, filter) {
+  document.querySelectorAll('#mod-pantry .pill-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderPantry(filter);
+}
+function savePantryItem() {
+  const name = $('new-pantry-name').value.trim();
+  if(!name) return;
+  const items = LS.get('pantry') || [];
+  items.push({id:Date.now(), name, qty:$('new-pantry-qty').value, loc:$('new-pantry-loc').value, exp:$('new-pantry-exp').value, cat:$('new-pantry-cat').value});
+  LS.set('pantry', items);
+  $('new-pantry-name').value = ''; $('new-pantry-qty').value = ''; $('new-pantry-exp').value = '';
+  renderPantry('all');
+}
+function addPantryItem() { $('new-pantry-name').focus(); }
+function deletePantryItem(id) {
+  LS.set('pantry', (LS.get('pantry')||[]).filter(i => i.id !== id));
+  renderPantry('all');
+}
+
+// ─────────────────────────────────────────────
+// SHOPPING
+// ─────────────────────────────────────────────
+let activeShopList = 'Aldi';
+const DEFAULT_STORES = ['Aldi','Tesco','Sainsbury\'s','Boots','Amazon'];
+function renderShopping() {
+  const lists = LS.get('shop_lists') || DEFAULT_STORES;
+  if(!LS.get('shop_lists')) LS.set('shop_lists', DEFAULT_STORES);
+  // Tabs
+  $('shop-lists-tabs').innerHTML = lists.map(l => `<button class="pill-tab ${l===activeShopList?'active':''}" onclick="switchShopList('${l}',this)">${l}</button>`).join('');
+  // Store buttons
+  $('shop-store-select').innerHTML = lists.map(l => `<span class="tag tag-blue" style="cursor:pointer" onclick="switchShopList('${l}')">${l}</span>`).join('');
+  renderShopItems();
+  renderRecurring();
+}
+function switchShopList(name, el) {
+  activeShopList = name;
+  document.querySelectorAll('#shop-lists-tabs .pill-tab').forEach(b => b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderShopItems();
+}
+function addShopList() {
+  const name = prompt('New list / store name:');
+  if(!name) return;
+  const lists = LS.get('shop_lists') || DEFAULT_STORES;
+  if(!lists.includes(name)) lists.push(name);
+  LS.set('shop_lists', lists);
+  renderShopping();
+}
+function renderShopItems() {
+  const items = (LS.get('shop_items') || []).filter(i => i.store === activeShopList);
+  $('shop-list-items').innerHTML = items.length ? items.map(i => `
+    <div class="check-item ${i.done?'done':''}">
+      <input type="checkbox" ${i.done?'checked':''} onchange="toggleShopItem(${i.id},this.checked)">
+      <span>${i.text}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteShopItem(${i.id})" style="margin-left:auto">×</button>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">🛒</div>List is empty</div>';
+}
+function addShopItem() {
+  const text = $('new-shop-item').value.trim();
+  if(!text) return;
+  const items = LS.get('shop_items') || [];
+  items.push({id:Date.now(), text, store:activeShopList, done:false});
+  LS.set('shop_items', items);
+  $('new-shop-item').value = '';
+  renderShopItems();
+}
+function toggleShopItem(id, done) {
+  const items = LS.get('shop_items') || [];
+  const i = items.find(i => i.id===id);
+  if(i) i.done = done;
+  LS.set('shop_items', items);
+  renderShopItems();
+}
+function deleteShopItem(id) {
+  LS.set('shop_items', (LS.get('shop_items')||[]).filter(i => i.id!==id));
+  renderShopItems();
+}
+function renderRecurring() {
+  const items = LS.get('recurring_items') || [];
+  $('recurring-items').innerHTML = items.length ? items.map(i => `
+    <div class="list-item">
+      <span style="flex:1">${i.text}</span>
+      <button class="btn btn-ghost btn-sm" onclick="addRecurringToList(${i.id})">+ Add</button>
+      <button class="btn btn-ghost btn-sm" onclick="deleteRecurring(${i.id})">×</button>
+    </div>`).join('') : '<div style="color:var(--text3);font-size:12px">No recurring items saved</div>';
+}
+function addRecurring() {
+  const text = prompt('Recurring item:');
+  if(!text) return;
+  const items = LS.get('recurring_items') || [];
+  items.push({id:Date.now(), text});
+  LS.set('recurring_items', items);
+  renderRecurring();
+}
+function addRecurringToList(id) {
+  const items = LS.get('recurring_items') || [];
+  const item = items.find(i => i.id===id);
+  if(item) { const si = LS.get('shop_items')||[]; si.push({id:Date.now(), text:item.text, store:activeShopList, done:false}); LS.set('shop_items',si); renderShopItems(); }
+}
+function deleteRecurring(id) {
+  LS.set('recurring_items', (LS.get('recurring_items')||[]).filter(i => i.id!==id));
+  renderRecurring();
+}
+
+// ─────────────────────────────────────────────
+// CHORES
+// ─────────────────────────────────────────────
+const ZONE_ICONS = {Kitchen:'🍳',Living:'🛋️',Bathroom:'🚿',Bedroom:'🛏️',Hall:'🚪',Garden:'🌿'};
+function renderChores() {
+  const chores = LS.get('chores') || [];
+  const zones = ['Kitchen','Living Room','Bathroom','Bedroom','Hall','Garden'];
+  $('chore-zones').innerHTML = zones.map(zone => {
+    const zchores = chores.filter(c => c.zone === zone);
+    return `<div class="card">
+      <div class="section-header"><h3>${zone}</h3></div>
+      ${zchores.map(c => `<div class="check-item ${c.done?'done':''}">
+        <input type="checkbox" ${c.done?'checked':''} onchange="toggleChore(${c.id},this.checked)">
+        <div style="flex:1"><div style="font-size:12px">${c.task}</div>
+          <div style="font-size:10px;color:var(--text3)">${c.freq} · ${c.person||'Unassigned'}</div></div>
+        <button class="btn btn-ghost btn-sm" onclick="deleteChore(${c.id})">×</button>
+      </div>`).join('')||'<div style="color:var(--text3);font-size:11px;padding:4px">No tasks</div>'}
+    </div>`;
+  }).join('');
+}
+function saveChore() {
+  const task = $('new-chore-task').value.trim();
+  if(!task) return;
+  const chores = LS.get('chores') || [];
+  chores.push({id:Date.now(), task, zone:$('new-chore-zone').value, freq:$('new-chore-freq').value, person:$('new-chore-person').value, done:false});
+  LS.set('chores', chores);
+  $('new-chore-task').value = ''; $('new-chore-person').value = '';
+  renderChores();
+}
+function toggleChore(id, done) {
+  const c = LS.get('chores') || [];
+  const ch = c.find(x => x.id===id);
+  if(ch) ch.done = done;
+  LS.set('chores', c);
+  renderChores();
+}
+function deleteChore(id) {
+  LS.set('chores', (LS.get('chores')||[]).filter(c => c.id!==id));
+  renderChores();
+}
+// Tidy timer
+let tidyTimer = null, tidySecs = 300, tidyRunning = false;
+function toggleTidy() {
+  if(tidyRunning) { clearInterval(tidyTimer); tidyRunning=false; $('tidy-btn').textContent='▶ Start'; }
+  else { tidyRunning=true; $('tidy-btn').textContent='⏸ Pause'; tidyTimer=setInterval(()=>{tidySecs--;updateTidy();if(tidySecs<=0){clearInterval(tidyTimer);tidyRunning=false;$('tidy-btn').textContent='▶ Start';}},1000); }
+}
+function resetTidy() { clearInterval(tidyTimer); tidyRunning=false; tidySecs=300; $('tidy-btn').textContent='▶ Start'; updateTidy(); }
+function updateTidy() { const m=Math.floor(tidySecs/60),s=tidySecs%60; $('tidy-timer').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; }
+
+// ─────────────────────────────────────────────
+// MAINTENANCE
+// ─────────────────────────────────────────────
+function renderMaintenance(filter) {
+  const items = LS.get('maintenance') || [];
+  const today = new Date();
+  const filtered = items.filter(i => {
+    if(filter==='all') return true;
+    if(filter==='done') return i.done;
+    if(!i.due) return filter==='upcoming';
+    const d = new Date(i.due);
+    if(filter==='overdue') return !i.done && d < today;
+    if(filter==='upcoming') return !i.done && d >= today;
+    return true;
+  });
+  $('maint-list').innerHTML = filtered.length ? filtered.map(i => {
+    const overdue = i.due && new Date(i.due) < today && !i.done;
+    return `<div class="list-item">
+      <input type="checkbox" ${i.done?'checked':''} onchange="toggleMaint(${i.id},this.checked)" style="width:16px;height:16px;accent-color:var(--accent)">
+      <div style="flex:1">
+        <div style="${i.done?'text-decoration:line-through;color:var(--text3)':''}">${i.task}</div>
+        <div style="font-size:11px;color:${overdue?'var(--red)':'var(--text3)'}">${i.due||'No date'} · ${i.repeat}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="deleteMaint(${i.id})">×</button>
+    </div>`;
+  }).join('') : '<div class="empty"><div class="empty-icon">🔧</div>No tasks in this view</div>';
+}
+function maintTab(el, filter) {
+  document.querySelectorAll('#mod-maintenance .pill-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderMaintenance(filter);
+}
+function saveMaintenanceItem() {
+  const task = $('new-maint-task').value.trim();
+  if(!task) return;
+  const items = LS.get('maintenance') || [];
+  items.push({id:Date.now(), task, due:$('new-maint-due').value, repeat:$('new-maint-repeat').value, done:false});
+  LS.set('maintenance', items);
+  $('new-maint-task').value = ''; $('new-maint-due').value = '';
+  renderMaintenance('all');
+}
+function addMaintenanceItem() { $('new-maint-task').focus(); }
+function toggleMaint(id, done) {
+  const items = LS.get('maintenance') || [];
+  const i = items.find(x => x.id===id);
+  if(i) i.done = done;
+  LS.set('maintenance', items);
+  renderMaintenance('all');
+}
+function deleteMaint(id) {
+  LS.set('maintenance', (LS.get('maintenance')||[]).filter(i => i.id!==id));
+  renderMaintenance('all');
+}
+
+// ─────────────────────────────────────────────
+// BILLS
+// ─────────────────────────────────────────────
+function renderBills() {
+  const bills = LS.get('bills') || [];
+  const income = LS.get('income') || [];
+  const totalIn = income.reduce((s,i) => s+parseFloat(i.amount||0), 0);
+  const totalOut = bills.reduce((s,b) => s+parseFloat(b.amount||0), 0);
+  $('bills-total-in').textContent = `£${totalIn.toFixed(0)}`;
+  $('bills-total-out').textContent = `£${totalOut.toFixed(0)}`;
+  $('bills-safe-spend').textContent = `£${(totalIn-totalOut).toFixed(0)}`;
+  $('budget-in').textContent = `£${totalIn.toFixed(0)}`;
+  $('budget-out').textContent = `£${totalOut.toFixed(0)}`;
+  // Next due
+  const today = new Date().getDate();
+  const nextBill = bills.filter(b => b.day >= today).sort((a,b)=>a.day-b.day)[0] || bills.sort((a,b)=>a.day-b.day)[0];
+  $('bills-next-due').textContent = nextBill ? `${nextBill.name} (${nextBill.day}th)` : '—';
+  // List
+  const sorted = [...bills].sort((a,b) => a.day-b.day);
+  $('bills-list').innerHTML = sorted.length ? sorted.map(b => {
+    const isPast = b.day < today;
+    return `<div class="list-item">
+      <div class="tag ${b.type==='essential'?'tag-red':b.type==='optional'?'tag-green':b.type==='debt'?'tag-amber':'tag-blue'}">${b.day}th</div>
+      <div style="flex:1">
+        <div>${b.name} ${b.autopay?'<span class="tag tag-teal" style="font-size:10px">Auto</span>':''}</div>
+        <div style="font-size:11px;color:var(--text3)">${b.type}</div>
+      </div>
+      <div class="money-neg">£${parseFloat(b.amount||0).toFixed(2)}</div>
+      <button class="btn btn-ghost btn-sm" onclick="deleteBill(${b.id})" style="margin-left:8px">×</button>
+    </div>`;
+  }).join('') : '<div class="empty"><div class="empty-icon">💸</div>No bills added</div>';
+  // Income
+  $('income-list').innerHTML = income.length ? income.map(i => `
+    <div class="list-item">
+      <span style="flex:1">${i.name}</span>
+      <span class="money-pos">£${parseFloat(i.amount||0).toFixed(2)}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteIncome(${i.id})" style="margin-left:8px">×</button>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">💰</div>No income added</div>';
+}
+function saveBill() {
+  const name = $('new-bill-name').value.trim();
+  if(!name) return;
+  const bills = LS.get('bills') || [];
+  bills.push({id:Date.now(), name, amount:parseFloat($('new-bill-amount').value||0), day:parseInt($('new-bill-day').value||1), type:$('new-bill-type').value, autopay:$('new-bill-autopay').checked});
+  LS.set('bills', bills);
+  $('new-bill-name').value=''; $('new-bill-amount').value=''; $('new-bill-day').value='';
+  renderBills();
+}
+function deleteBill(id) {
+  LS.set('bills', (LS.get('bills')||[]).filter(b => b.id!==id));
+  renderBills();
+}
+function saveIncome() {
+  const name = $('new-income-name').value.trim();
+  if(!name) return;
+  const income = LS.get('income') || [];
+  income.push({id:Date.now(), name, amount:parseFloat($('new-income-amount').value||0)});
+  LS.set('income', income);
+  $('new-income-name').value=''; $('new-income-amount').value='';
+  renderBills();
+}
+function deleteIncome(id) {
+  LS.set('income', (LS.get('income')||[]).filter(i => i.id!==id));
+  renderBills();
+}
+
+// ─────────────────────────────────────────────
+// SUBSCRIPTIONS
+// ─────────────────────────────────────────────
+function renderSubs() {
+  const subs = LS.get('subs') || [];
+  const total = subs.reduce((s,x) => s+parseFloat(x.cost||0), 0);
+  $('sub-monthly-total').textContent = `£${total.toFixed(2)}`;
+  $('sub-list').innerHTML = subs.length ? subs.map(s => `
+    <div class="list-item">
+      <div style="flex:1">
+        <div>${s.name}</div>
+        <div style="font-size:11px;color:var(--text3)">Renews: ${s.date||'—'}</div>
+      </div>
+      <span class="tag ${s.dec==='keep'?'tag-green':s.dec==='cancel'?'tag-red':'tag-amber'}">${s.dec}</span>
+      <span class="money-neg" style="margin-left:8px">£${parseFloat(s.cost||0).toFixed(2)}/mo</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteSub(${s.id})" style="margin-left:8px">×</button>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">🔁</div>No subscriptions added</div>';
+}
+function saveSub() {
+  const name = $('new-sub-name').value.trim();
+  if(!name) return;
+  const subs = LS.get('subs') || [];
+  subs.push({id:Date.now(), name, cost:parseFloat($('new-sub-cost').value||0), date:$('new-sub-date').value, dec:$('new-sub-dec').value});
+  LS.set('subs', subs);
+  $('new-sub-name').value=''; $('new-sub-cost').value=''; $('new-sub-date').value='';
+  renderSubs();
+}
+function deleteSub(id) {
+  LS.set('subs', (LS.get('subs')||[]).filter(s => s.id!==id));
+  renderSubs();
+}
+
+// ─────────────────────────────────────────────
+// BUDGET
+// ─────────────────────────────────────────────
+function renderBudget() {
+  const bills = LS.get('bills') || [];
+  const income = LS.get('income') || [];
+  const spend = LS.get('spend') || [];
+  const totalIn = income.reduce((s,i) => s+parseFloat(i.amount||0), 0);
+  const totalOut = bills.reduce((s,b) => s+parseFloat(b.amount||0), 0);
+  const totalSpend = spend.reduce((s,x) => s+parseFloat(x.amount||0), 0);
+  $('budget-in').textContent = `£${totalIn.toFixed(0)}`;
+  $('budget-out').textContent = `£${(totalOut+totalSpend).toFixed(0)}`;
+  $('budget-left').textContent = `£${(totalIn-totalOut-totalSpend).toFixed(0)}`;
+  $('budget-safe').textContent = `£${Math.max(0,(totalIn-totalOut)/4).toFixed(0)}`;
+  $('spend-list').innerHTML = spend.length ? spend.map(s => `
+    <div class="list-item">
+      <span class="tag tag-blue">${s.cat||'misc'}</span>
+      <span style="flex:1">${s.name}</span>
+      <span class="money-neg">£${parseFloat(s.amount||0).toFixed(2)}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteSpend(${s.id})" style="margin-left:8px">×</button>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">💰</div>No spending logged</div>';
+  // Categories
+  const cats = {};
+  spend.forEach(s => { cats[s.cat||'misc'] = (cats[s.cat||'misc']||0) + parseFloat(s.amount||0); });
+  $('budget-categories').innerHTML = Object.entries(cats).map(([cat,amt]) => `
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px">
+      <span>${cat}</span><span class="money-neg">£${amt.toFixed(2)}</span>
+    </div>`).join('') || '<div style="color:var(--text3);font-size:12px">Log spending to see categories</div>';
+}
+function addSpend() {
+  const name = prompt('What did you spend on?');
+  if(!name) return;
+  const amount = parseFloat(prompt('Amount (£)?'));
+  if(isNaN(amount)) return;
+  const cat = prompt('Category? (food/transport/clothing/fun/other)') || 'misc';
+  const spend = LS.get('spend') || [];
+  spend.unshift({id:Date.now(), name, amount, cat, date:new Date().toLocaleDateString()});
+  LS.set('spend', spend);
+  renderBudget();
+}
+function deleteSpend(id) {
+  LS.set('spend', (LS.get('spend')||[]).filter(s => s.id!==id));
+  renderBudget();
+}
+
+// ─────────────────────────────────────────────
+// PAPERWORK
+// ─────────────────────────────────────────────
+function renderDocs(filter) {
+  const docs = (LS.get('docs')||[]).filter(d => filter==='all' || d.cat===filter);
+  $('docs-list').innerHTML = docs.length ? docs.map(d => {
+    const exp = d.exp ? new Date(d.exp) : null;
+    const expiring = exp && exp <= new Date(Date.now() + 30*24*3600*1000);
+    return `<div class="list-item">
+      <span class="tag ${d.cat==='id'?'tag-accent':d.cat==='medical'?'tag-red':d.cat==='school'?'tag-blue':d.cat==='finance'?'tag-green':'tag-amber'}">${d.cat}</span>
+      <div style="flex:1">
+        <div>${d.name}</div>
+        <div style="font-size:11px;color:var(--text3)">${d.loc||'No location'} ${exp?`· Exp: ${d.exp}`:''}</div>
+        ${d.action?`<div style="font-size:11px;color:${expiring?'var(--amber)':'var(--teal)'}">→ ${d.action}</div>`:''}
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="deleteDoc(${d.id})">×</button>
+    </div>`;
+  }).join('') : '<div class="empty"><div class="empty-icon">📁</div>No documents added</div>';
+}
+function docTab(el, filter) {
+  document.querySelectorAll('#mod-paperwork .pill-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderDocs(filter);
+}
+function addDoc() { $('new-doc-name').focus(); }
+function saveDoc() {
+  const name = $('new-doc-name').value.trim();
+  if(!name) return;
+  const docs = LS.get('docs') || [];
+  docs.push({id:Date.now(), name, cat:$('new-doc-cat').value, exp:$('new-doc-exp').value, loc:$('new-doc-loc').value, action:$('new-doc-action').value});
+  LS.set('docs', docs);
+  ['new-doc-name','new-doc-exp','new-doc-loc','new-doc-action'].forEach(f => $(f).value='');
+  renderDocs('all');
+}
+function deleteDoc(id) {
+  LS.set('docs', (LS.get('docs')||[]).filter(d => d.id!==id));
+  renderDocs('all');
+}
+
+// ─────────────────────────────────────────────
+// ROUTINES
+// ─────────────────────────────────────────────
+const DEFAULT_MORNING = ['Wake up & open curtains','Drink a glass of water','Bathroom & wash face','Get dressed','Eat breakfast','Meds (if applicable)','Check today\'s tasks','Leave on time'];
+const DEFAULT_EVENING = ['Tidy kitchen surfaces','Lay out tomorrow\'s clothes','Pack bags for tomorrow','Wind down screen time','Wash face & brush teeth','5 mins quiet / read','Set alarm','Lights out'];
+const DEFAULT_WORKDAY = ['Open calendar for the day','Review task list – pick top 3','Clear email inbox zero','Block deep work time','Note any blockers','Shutdown ritual at end'];
+
+function initDefaultRoutines() {
+  if(!LS.get('routine_morning')) {
+    LS.set('routine_morning', DEFAULT_MORNING.map((t,i) => ({id:i+1, text:t, done:false})));
+  }
+  if(!LS.get('routine_evening')) {
+    LS.set('routine_evening', DEFAULT_EVENING.map((t,i) => ({id:i+1, text:t, done:false})));
+  }
+  if(!LS.get('routine_workday')) {
+    LS.set('routine_workday', DEFAULT_WORKDAY.map((t,i) => ({id:i+1, text:t, done:false})));
+  }
+}
+
+function renderRoutine(type) {
+  const steps = LS.get('routine_'+type) || [];
+  const container = $(type+'-steps');
+  if(!container) return;
+  const done = steps.filter(s => s.done).length;
+  const pct = steps.length ? Math.round(done/steps.length*100) : 0;
+  if($(`${type}-progress-bar`)) {
+    $(`${type}-progress-bar`).style.width = pct+'%';
+    $(`${type}-progress-text`).textContent = `${done} of ${steps.length} steps done`;
+  }
+  // Skip select
+  const skipSel = $(`${type}-skip`);
+  if(skipSel) {
+    const cur = skipSel.value;
+    skipSel.innerHTML = '<option value="">— Select skip point —</option>' + steps.map(s => `<option value="${s.id}">Step ${steps.indexOf(s)+1}: ${s.text}</option>`).join('');
+    skipSel.value = cur;
+  }
+  container.innerHTML = steps.map((s,i) => `
+    <div class="check-item ${s.done?'done':''}">
+      <input type="checkbox" ${s.done?'checked':''} onchange="toggleRoutineStep('${type}',${s.id},this.checked)">
+      <span style="flex:1">${i+1}. ${s.text}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteRoutineStep('${type}',${s.id})">×</button>
+    </div>`).join('');
+}
+function addRoutineStep(type) {
+  const input = $('new-'+type+'-step');
+  const text = input.value.trim();
+  if(!text) return;
+  const steps = LS.get('routine_'+type) || [];
+  steps.push({id:Date.now(), text, done:false});
+  LS.set('routine_'+type, steps);
+  input.value = '';
+  renderRoutine(type);
+}
+function toggleRoutineStep(type, id, done) {
+  const steps = LS.get('routine_'+type) || [];
+  const s = steps.find(s => s.id===id);
+  if(s) s.done = done;
+  LS.set('routine_'+type, steps);
+  renderRoutine(type);
+}
+function deleteRoutineStep(type, id) {
+  LS.set('routine_'+type, (LS.get('routine_'+type)||[]).filter(s => s.id!==id));
+  renderRoutine(type);
+}
+function resetRoutine(type) {
+  const steps = (LS.get('routine_'+type) || []).map(s => ({...s, done:false}));
+  LS.set('routine_'+type, steps);
+  renderRoutine(type);
+}
+function skipToMorning(id) {
+  if(!id) return;
+  const steps = LS.get('routine_morning') || [];
+  const idx = steps.findIndex(s => String(s.id)===String(id));
+  if(idx < 0) return;
+  steps.forEach((s,i) => s.done = i < idx);
+  LS.set('routine_morning', steps);
+  renderRoutine('morning');
+}
+
+// Routine timer
+let rTimer=null, rSecs=120, rRunning=false;
+function toggleRoutineTimer() {
+  if(rRunning){clearInterval(rTimer);rRunning=false;$('routine-timer-btn').textContent='▶ Start';}
+  else{rRunning=true;$('routine-timer-btn').textContent='⏸ Pause';rTimer=setInterval(()=>{rSecs--;updateRoutineTimer();if(rSecs<=0){clearInterval(rTimer);rRunning=false;$('routine-timer-btn').textContent='▶ Start';}},1000);}
+}
+function resetRoutineTimer(){clearInterval(rTimer);rRunning=false;rSecs=parseInt($('routine-timer-mins').value||2)*60;$('routine-timer-btn').textContent='▶ Start';updateRoutineTimer();}
+function updateRoutineTimer(){const m=Math.floor(rSecs/60),s=rSecs%60;$('routine-timer').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;}
+
+// Wind down
+function updateWindDown() {
+  const t = $('sleep-time').value;
+  if(!t) return;
+  const [h,m] = t.split(':').map(Number);
+  const steps = [
+    {mins:60, text:'Stop screens — switch to reading, podcast, or calm music'},
+    {mins:45, text:'Take meds if evening dose'},
+    {mins:30, text:'Wash face, skincare, brush teeth'},
+    {mins:20, text:'Journal or brain dump — clear your head'},
+    {mins:10, text:'Lay out tomorrow\'s clothes & bag'},
+    {mins:0, text:'Lights out 🌙'}
+  ];
+  const base = h*60+m;
+  $('wind-down-timeline').innerHTML = steps.map(s => {
+    const stepH = Math.floor((base-s.mins)/60)%24;
+    const stepM = (base-s.mins+1440)%60;
+    return `<div class="list-item">
+      <span class="tag tag-accent">${String(stepH).padStart(2,'0')}:${String(stepM).padStart(2,'0')}</span>
+      <span>${s.text}</span>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────
+// HABITS
+// ─────────────────────────────────────────────
+function renderHabits() {
+  const habits = LS.get('habits') || [];
+  const stacks = LS.get('habit_stacks') || [];
+  $('habits-today').innerHTML = habits.length ? habits.map(h => `
+    <div class="check-item ${h.done?'done':''}">
+      <input type="checkbox" ${h.done?'checked':''} onchange="toggleHabit(${h.id},this.checked)">
+      <div style="flex:1">
+        <div>${h.name}</div>
+        ${h.anchor?`<div style="font-size:11px;color:var(--text3)">After I ${h.anchor}</div>`:''}
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="deleteHabit(${h.id})">×</button>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">🌱</div>Add habits to track</div>';
+  $('habit-stacks').innerHTML = stacks.length ? stacks.map(s => `
+    <div class="list-item">
+      <span class="tag tag-teal">After</span>
+      <span>${s.anchor}</span>
+      <span style="color:var(--text3);margin:0 6px">→</span>
+      <span>${s.habit}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteHabitStack(${s.id})" style="margin-left:auto">×</button>
+    </div>`).join('') : '<div style="color:var(--text3);font-size:12px;padding:8px">No stacks added</div>';
+}
+function saveHabit() {
+  const name = $('new-habit-name').value.trim();
+  if(!name) return;
+  const habits = LS.get('habits') || [];
+  habits.push({id:Date.now(), name, anchor:$('new-habit-anchor').value, tiny:$('new-habit-tiny').value, done:false});
+  LS.set('habits', habits);
+  $('new-habit-name').value=''; $('new-habit-anchor').value=''; $('new-habit-tiny').value='';
+  renderHabits();
+}
+function toggleHabit(id, done) {
+  const habits = LS.get('habits') || [];
+  const h = habits.find(h => h.id===id);
+  if(h) h.done = done;
+  LS.set('habits', habits);
+  renderHabits();
+}
+function deleteHabit(id) {
+  LS.set('habits', (LS.get('habits')||[]).filter(h => h.id!==id));
+  renderHabits();
+}
+function addHabitStack() {
+  const anchor = prompt('After I... (trigger)');
+  if(!anchor) return;
+  const habit = prompt('I will... (habit)');
+  if(!habit) return;
+  const stacks = LS.get('habit_stacks') || [];
+  stacks.push({id:Date.now(), anchor, habit});
+  LS.set('habit_stacks', stacks);
+  renderHabits();
+}
+function deleteHabitStack(id) {
+  LS.set('habit_stacks', (LS.get('habit_stacks')||[]).filter(s => s.id!==id));
+  renderHabits();
+}
+
+// ─────────────────────────────────────────────
+// ENERGY TRACKER
+// ─────────────────────────────────────────────
+const ENERGY_SUGGESTIONS = {
+  low: ['Reply to 1 easy email','Fold laundry while watching TV','Water the plants','5 min tidy','Make a list'],
+  mid: ['Process inbox','Meal prep','Medium creative work','Phone calls','Admin tasks'],
+  high: ['Deep work session','Complex decisions','Creative projects','Difficult conversations','Physical tasks']
+};
+function updateEnergySuggestions(v) {
+  const level = v <= 3 ? 'low' : v <= 7 ? 'mid' : 'high';
+  const sugs = ENERGY_SUGGESTIONS[level];
+  $('energy-suggestions').innerHTML = sugs.map(s => `<div style="padding:3px 0;font-size:12px;color:var(--text2)">• ${s}</div>`).join('');
+}
+function logEnergy() {
+  const v = $('energy-log-slider').value;
+  const log = LS.get('energy_log') || [];
+  log.unshift({v, notes:$('energy-notes').value, time:new Date().toLocaleTimeString(), date:new Date().toLocaleDateString()});
+  LS.set('energy_log', log.slice(0,100));
+  LS.set('today_energy', v);
+  $('energy-notes').value = '';
+  renderEnergyLog();
+  updateEnergySuggestions(v);
+}
+function renderEnergyLog() {
+  const log = LS.get('energy_log') || [];
+  $('energy-log-list').innerHTML = log.slice(0,10).map(l => `
+    <div class="list-item">
+      <div class="tag ${l.v<=3?'tag-red':l.v<=7?'tag-amber':'tag-green'}">${l.v}/10</div>
+      <div style="flex:1"><div style="font-size:11px;color:var(--text3)">${l.date} ${l.time}</div>${l.notes?`<div style="font-size:12px">${l.notes}</div>`:''}</div>
+    </div>`).join('') || '<div class="empty"><div class="empty-icon">⚡</div>No energy logs yet</div>';
+  updateEnergySuggestions($('energy-log-slider').value);
+}
+let overwhelmLevel = 0;
+function setOverwhelm(n) {
+  overwhelmLevel = n;
+  document.querySelectorAll('#mod-energy .btn-ghost.btn-sm').forEach((b,i) => {
+    b.style.background = (i+1)<=n ? 'rgba(255,0,85,0.2)' : '';
+    b.style.color = (i+1)<=n ? 'var(--red)' : '';
+  });
+}
+function saveEnergyProfile() {
+  LS.set('energy_profile', {sleep:$('sleep-hrs').value, meds:$('meds-today').value, overwhelm:overwhelmLevel, recovery:$('recovery-mode').value});
+  alert('Energy profile saved ✓');
+}
+
+// ─────────────────────────────────────────────
+// WORKDAY
+// ─────────────────────────────────────────────
+function saveContextSwitch() {
+  LS.set('context_switch', {parkout:$('work-parkout').value, shutdown:$('work-shutdown').value, homeentry:$('home-entry').value});
+  alert('Context switch buffer saved ✓');
+}
+function loadContextSwitch() {
+  const d = LS.get('context_switch');
+  if(d) {
+    $('work-parkout').value = d.parkout||'';
+    $('work-shutdown').value = d.shutdown||'';
+    $('home-entry').value = d.homeentry||'';
+  }
+}
+
+// ─────────────────────────────────────────────
+// RELATIONSHIPS
+// ─────────────────────────────────────────────
+function saveCheckin() {
+  const data = {score:$('rel-score').value, wins:$('rel-wins').value, tensions:$('rel-tensions').value, need:$('rel-need').value, date:new Date().toLocaleDateString()};
+  const history = LS.get('checkin_history') || [];
+  history.unshift(data);
+  LS.set('checkin_history', history.slice(0,52));
+  renderCheckinHistory();
+  alert('Check-in saved ✓');
+}
+function renderCheckinHistory() {
+  const history = LS.get('checkin_history') || [];
+  $('checkin-history').innerHTML = history.length ? history.slice(0,10).map(h => `
+    <div class="card-sm" style="margin-bottom:8px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span class="tag tag-${h.score>=7?'green':h.score>=4?'amber':'red'}">${h.score}/10</span>
+        <span style="font-size:11px;color:var(--text3)">${h.date}</span>
+      </div>
+      ${h.wins?`<div style="font-size:12px;color:var(--green)">✓ ${h.wins}</div>`:''}
+      ${h.tensions?`<div style="font-size:12px;color:var(--amber)">⚡ ${h.tensions}</div>`:''}
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">💞</div>No check-ins yet</div>';
+}
+
+// ─────────────────────────────────────────────
+// CONFLICT
+// ─────────────────────────────────────────────
+function saveConflict() {
+  LS.set('conflict_plan', {safeWord:$('safe-word').value, triggerPlan:$('trigger-plan').value, timeoutRules:$('timeout-rules').value, repairScript:$('repair-script').value});
+  $('conflict-saved').textContent = 'Saved ✓ — review together regularly';
+  alert('De-escalation plan saved ✓');
+}
+function loadConflict() {
+  const d = LS.get('conflict_plan');
+  if(d) {
+    $('safe-word').value = d.safeWord||'';
+    $('trigger-plan').value = d.triggerPlan||'';
+    $('timeout-rules').value = d.timeoutRules||'';
+    $('repair-script').value = d.repairScript||'';
+  }
+}
+
+// ─────────────────────────────────────────────
+// LOVE & NEEDS
+// ─────────────────────────────────────────────
+function saveNeeds() {
+  LS.set('needs_board', {
+    p1:{name:$('p1-name').value, love:$('p1-love').value, shutdown:$('p1-shutdown').value, support:$('p1-support').value},
+    p2:{name:$('p2-name').value, love:$('p2-love').value, shutdown:$('p2-shutdown').value, support:$('p2-support').value}
+  });
+  alert('Needs board saved ✓');
+}
+function loadNeeds() {
+  const d = LS.get('needs_board');
+  if(d) {
+    if(d.p1) {$('p1-name').value=d.p1.name||'';$('p1-love').value=d.p1.love||'';$('p1-shutdown').value=d.p1.shutdown||'';$('p1-support').value=d.p1.support||'';}
+    if(d.p2) {$('p2-name').value=d.p2.name||'';$('p2-love').value=d.p2.love||'';$('p2-shutdown').value=d.p2.shutdown||'';$('p2-support').value=d.p2.support||'';}
+  }
+}
+
+// ─────────────────────────────────────────────
+// FAMILY MEETING
+// ─────────────────────────────────────────────
+function renderMeeting() {
+  const agenda = LS.get('agenda') || [];
+  $('agenda-list').innerHTML = agenda.length ? agenda.map((a,i) => `
+    <div class="check-item ${a.done?'done':''}">
+      <input type="checkbox" ${a.done?'checked':''} onchange="toggleAgenda(${i},this.checked)">
+      <span style="flex:1">${a.text}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteAgenda(${i})">×</button>
+    </div>`).join('') : '<div style="color:var(--text3);font-size:12px">No agenda items</div>';
+  const decisions = LS.get('decisions') || [];
+  $('decisions-list').innerHTML = decisions.length ? decisions.map((d,i) => `
+    <div class="list-item">
+      <span class="tag tag-green">✓</span>
+      <span style="flex:1">${d.text}</span>
+      <span style="font-size:11px;color:var(--text3)">${d.date}</span>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">📋</div>No decisions logged</div>';
+  const meetings = LS.get('meetings') || [];
+  $('prev-meetings').innerHTML = meetings.length ? meetings.slice(0,5).map(m => `
+    <div class="list-item">
+      <span class="tag tag-blue">${m.date}</span>
+      <span>${m.agenda||'Meeting'}</span>
+    </div>`).join('') : '<div style="color:var(--text3);font-size:12px">No previous meetings</div>';
+}
+function addAgendaItem() {
+  const text = prompt('Agenda item:');
+  if(!text) return;
+  const agenda = LS.get('agenda') || [];
+  agenda.push({text, done:false});
+  LS.set('agenda', agenda);
+  renderMeeting();
+}
+function toggleAgenda(i, done) {
+  const agenda = LS.get('agenda') || [];
+  if(agenda[i]) agenda[i].done = done;
+  LS.set('agenda', agenda);
+  renderMeeting();
+}
+function deleteAgenda(i) {
+  const agenda = LS.get('agenda') || [];
+  agenda.splice(i,1);
+  LS.set('agenda', agenda);
+  renderMeeting();
+}
+function addDecision() {
+  const text = prompt('Decision or action item:');
+  if(!text) return;
+  const decisions = LS.get('decisions') || [];
+  decisions.unshift({text, date:new Date().toLocaleDateString()});
+  LS.set('decisions', decisions);
+  renderMeeting();
+}
+function saveMeeting() {
+  const meetings = LS.get('meetings') || [];
+  const agenda = (LS.get('agenda')||[]).map(a=>a.text).join(', ');
+  meetings.unshift({date:$('meeting-date').value, time:$('meeting-time').value, chair:$('role-chair').value, notes:$('role-notes').value, agenda});
+  LS.set('meetings', meetings.slice(0,20));
+  alert('Meeting saved ✓');
+  renderMeeting();
+}
+
+// ─────────────────────────────────────────────
+// KIDS
+// ─────────────────────────────────────────────
+function kidsTab(el, tab) {
+  document.querySelectorAll('#mod-kids .pill-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.kids-tab').forEach(t => t.style.display='none');
+  $('kids-'+tab).style.display='block';
+  if(tab==='schedule') renderKidsSchedule();
+  if(tab==='rewards') renderRewards();
+  if(tab==='bag') renderBagChecklist();
+  if(tab==='homework') renderHomework();
+}
+function renderKidsSchedule() {
+  const steps = LS.get('kids_schedule') || [];
+  $('kids-schedule-list').innerHTML = steps.length ? steps.map((s,i) => `
+    <div class="check-item ${s.done?'done':''}">
+      <input type="checkbox" ${s.done?'checked':''} onchange="toggleKidsStep(${s.id},this.checked)">
+      <span style="font-size:18px">${s.emoji||'📌'}</span>
+      <div style="flex:1"><div>${s.text}</div>${s.mins?`<div style="font-size:11px;color:var(--text3)">${s.mins} mins</div>`:''}</div>
+      <button class="btn btn-ghost btn-sm" onclick="deleteKidsStep(${s.id})">×</button>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">🧒</div>Add schedule steps</div>';
+}
+function saveKidsStep() {
+  const text = $('new-kids-step').value.trim();
+  if(!text) return;
+  const steps = LS.get('kids_schedule') || [];
+  steps.push({id:Date.now(), text, emoji:$('new-kids-emoji').value||'📌', mins:parseInt($('new-kids-mins').value)||0, done:false});
+  LS.set('kids_schedule', steps);
+  $('new-kids-step').value=''; $('new-kids-emoji').value=''; $('new-kids-mins').value='';
+  renderKidsSchedule();
+}
+function addKidsStep() { $('new-kids-step').focus(); }
+function toggleKidsStep(id, done) {
+  const steps = LS.get('kids_schedule') || [];
+  const s = steps.find(x => x.id===id);
+  if(s) s.done = done;
+  LS.set('kids_schedule', steps);
+  renderKidsSchedule();
+}
+function deleteKidsStep(id) {
+  LS.set('kids_schedule', (LS.get('kids_schedule')||[]).filter(s => s.id!==id));
+  renderKidsSchedule();
+}
+// Rewards
+let starCount = 0;
+function renderRewards() {
+  starCount = LS.get('star_count') || 0;
+  const target = LS.get('star_target') || {count:10, reward:'Choose movie night'};
+  const pct = Math.min(100, Math.round(starCount/target.count*100));
+  $('reward-chart').innerHTML = `
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:40px;letter-spacing:4px">${'⭐'.repeat(Math.min(starCount,20))}</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:8px">${starCount} / ${target.count} stars</div>
+      <div class="progress" style="margin-top:8px"><div class="progress-fill progress-amber" style="width:${pct}%"></div></div>
+      <div style="font-size:12px;color:var(--text3);margin-top:6px">Reward: ${target.reward}</div>
+      ${starCount>=target.count?'<div class="tag tag-green" style="margin-top:8px;font-size:14px">🎉 TARGET REACHED!</div>':''}
+    </div>
+    <div style="display:flex;justify-content:center;gap:8px">
+      <button class="btn btn-ghost" onclick="removeStars(1)">– Star</button>
+      <button class="btn btn-primary" onclick="addStar()">⭐ +1 Star</button>
+    </div>`;
+}
+function addStar() {
+  starCount++;
+  LS.set('star_count', starCount);
+  renderRewards();
+}
+function removeStars(n) {
+  starCount = Math.max(0, starCount-n);
+  LS.set('star_count', starCount);
+  renderRewards();
+}
+function saveRewardTarget() {
+  LS.set('star_target', {count:parseInt($('stars-target').value)||10, reward:$('stars-reward').value||'Choose movie night'});
+  renderRewards();
+}
+// Bag
+function renderBagChecklist() {
+  const items = LS.get('bag_checklist') || [];
+  $('bag-checklist').innerHTML = items.length ? items.map(i => `
+    <div class="check-item ${i.done?'done':''}">
+      <input type="checkbox" ${i.done?'checked':''} onchange="toggleBagItem(${i.id},this.checked)">
+      <span>${i.text}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteBagItem(${i.id})" style="margin-left:auto">×</button>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">🎒</div>Add bag items</div>';
+}
+function addBagItem() {
+  const text = $('new-bag-item').value.trim();
+  if(!text) return;
+  const items = LS.get('bag_checklist') || [];
+  items.push({id:Date.now(), text, done:false});
+  LS.set('bag_checklist', items);
+  $('new-bag-item').value='';
+  renderBagChecklist();
+}
+function toggleBagItem(id, done) {
+  const items = LS.get('bag_checklist') || [];
+  const i = items.find(x => x.id===id);
+  if(i) i.done = done;
+  LS.set('bag_checklist', items);
+  renderBagChecklist();
+}
+function deleteBagItem(id) {
+  LS.set('bag_checklist', (LS.get('bag_checklist')||[]).filter(i => i.id!==id));
+  renderBagChecklist();
+}
+function resetBagChecklist() {
+  const items = (LS.get('bag_checklist')||[]).map(i => ({...i, done:false}));
+  LS.set('bag_checklist', items);
+  renderBagChecklist();
+}
+// Meltdown
+function saveMeltdown() {
+  LS.set('meltdown_plan', {signs:$('meltdown-signs').value, help:$('meltdown-help').value, worse:$('meltdown-worse').value, recovery:$('meltdown-recovery').value});
+  alert('Meltdown plan saved ✓');
+}
+function loadMeltdown() {
+  const d = LS.get('meltdown_plan');
+  if(d) {
+    $('meltdown-signs').value=d.signs||''; $('meltdown-help').value=d.help||'';
+    $('meltdown-worse').value=d.worse||''; $('meltdown-recovery').value=d.recovery||'';
+  }
+}
+// Homework
+function renderHomework() {
+  const hw = LS.get('homework') || [];
+  $('homework-list').innerHTML = hw.length ? hw.map(h => {
+    const overdue = h.due && new Date(h.due) < new Date();
+    return `<div class="list-item">
+      <input type="checkbox" ${h.done?'checked':''} onchange="toggleHW(${h.id},this.checked)" style="width:16px;height:16px;accent-color:var(--accent)">
+      <div style="flex:1">
+        <div style="${h.done?'text-decoration:line-through;color:var(--text3)':''}">${h.subject}: ${h.task}</div>
+        <div style="font-size:11px;color:${overdue&&!h.done?'var(--red)':'var(--text3)'}">Due: ${h.due||'—'}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="deleteHW(${h.id})">×</button>
+    </div>`;
+  }).join('') : '<div class="empty"><div class="empty-icon">📚</div>No homework tracked</div>';
+}
+function addHomework() {
+  const subject = $('hw-subject').value.trim();
+  if(!subject) return;
+  const hw = LS.get('homework') || [];
+  hw.push({id:Date.now(), subject, task:$('hw-task').value, due:$('hw-due').value, done:false});
+  LS.set('homework', hw);
+  $('hw-subject').value=''; $('hw-task').value=''; $('hw-due').value='';
+  renderHomework();
+}
+function saveHomework() { addHomework(); }
+function toggleHW(id, done) {
+  const hw = LS.get('homework') || [];
+  const h = hw.find(x => x.id===id);
+  if(h) h.done = done;
+  LS.set('homework', hw);
+  renderHomework();
+}
+function deleteHW(id) {
+  LS.set('homework', (LS.get('homework')||[]).filter(h => h.id!==id));
+  renderHomework();
+}
+
+// ─────────────────────────────────────────────
+// SENSORY
+// ─────────────────────────────────────────────
+const SENSORY_PLANS = {
+  understimulated:'Try: movement, upbeat music, cold water, fidget tools, change of environment, bright lights, social interaction',
+  regulated:'You\'re in the zone. Protect this state. Use it for focused work.',
+  overstimulated:'Try: quiet room, low lighting, weighted blanket, earplugs/headphones, slow breathing, no screen time, alone time'
+};
+function setSensoryState(state, el) {
+  document.querySelectorAll('#sense-under,#sense-ok,#sense-over').forEach(b => { b.style.background=''; b.style.color=''; });
+  el.style.background = state==='regulated'?'rgba(62,207,142,0.2)':state==='overstimulated'?'rgba(255,0,85,0.2)':'rgba(74,144,226,0.2)';
+  $('sensory-plan').innerHTML = `<div style="font-size:12px;color:var(--text2)">${SENSORY_PLANS[state]}</div>`;
+}
+function saveSensory() {
+  LS.set('sensory_profile', {sens:$('sensory-sens').value, needs:$('sensory-needs').value});
+  alert('Sensory profile saved ✓');
+}
+function loadSensory() {
+  const d = LS.get('sensory_profile');
+  if(d) { $('sensory-sens').value=d.sens||''; $('sensory-needs').value=d.needs||''; }
+}
+function renderRegActivities(filter) {
+  const activities = (LS.get('reg_activities')||[]).filter(a => filter==='all'||a.type===filter);
+  $('reg-activities').innerHTML = activities.length ? activities.map(a => `
+    <div class="list-item">
+      <span class="tag ${a.type==='under'?'tag-blue':'tag-red'}">${a.type}</span>
+      <span style="flex:1">${a.text}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteRegActivity(${a.id})">×</button>
+    </div>`).join('') : '<div style="color:var(--text3);font-size:12px;padding:8px">Add regulation activities</div>';
+}
+function regTab(el, filter) {
+  document.querySelectorAll('#mod-sensory .pill-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderRegActivities(filter);
+}
+function addRegActivity() {
+  const text = prompt('Activity:');
+  if(!text) return;
+  const type = prompt('Type: under or over') || 'under';
+  const acts = LS.get('reg_activities') || [];
+  acts.push({id:Date.now(), text, type:type.includes('under')?'under':'over'});
+  LS.set('reg_activities', acts);
+  renderRegActivities('all');
+}
+function deleteRegActivity(id) {
+  LS.set('reg_activities', (LS.get('reg_activities')||[]).filter(a => a.id!==id));
+  renderRegActivities('all');
+}
+
+// ─────────────────────────────────────────────
+// MEDS
+// ─────────────────────────────────────────────
+function renderMeds() {
+  const meds = LS.get('meds') || [];
+  const today = new Date().toDateString();
+  $('meds-list').innerHTML = meds.length ? meds.map(m => {
+    const refillSoon = m.refill && new Date(m.refill) <= new Date(Date.now()+14*24*3600*1000);
+    return `<div class="list-item">
+      <input type="checkbox" ${(m.taken||[]).includes(today)?'checked':''} onchange="toggleMedTaken(${m.id},this.checked)" style="width:16px;height:16px;accent-color:var(--accent)">
+      <div style="flex:1">
+        <div>${m.name} ${m.dose?`<span class="tag tag-blue" style="font-size:10px">${m.dose}</span>`:''}</div>
+        <div style="font-size:11px;color:var(--text3)">${m.time||'No time set'} · ${m.prescriber||''}</div>
+        ${refillSoon?`<div style="font-size:11px;color:var(--amber)">⚠️ Refill due: ${m.refill}</div>`:''}
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="deleteMed(${m.id})">×</button>
+    </div>`;
+  }).join('') : '<div class="empty"><div class="empty-icon">💊</div>No medications added</div>';
+  const log = LS.get('health_log') || [];
+  $('health-log').innerHTML = log.length ? log.slice(0,10).map(l => `
+    <div class="list-item">
+      <span class="tag tag-blue">${l.date}</span>
+      <div style="flex:1"><div style="font-size:12px">${l.appt||''}</div>${l.effects?`<div style="font-size:11px;color:var(--text3)">${l.effects}</div>`:''}</div>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">📋</div>No health logs</div>';
+}
+function saveMed() {
+  const name = $('new-med-name').value.trim();
+  if(!name) return;
+  const meds = LS.get('meds') || [];
+  meds.push({id:Date.now(), name, dose:$('new-med-dose').value, time:$('new-med-time').value, refill:$('new-med-refill').value, prescriber:$('new-med-prescriber').value, taken:[]});
+  LS.set('meds', meds);
+  ['new-med-name','new-med-dose','new-med-refill','new-med-prescriber'].forEach(f => $(f).value='');
+  renderMeds();
+}
+function addMed() { $('new-med-name').focus(); }
+function toggleMedTaken(id, checked) {
+  const meds = LS.get('meds') || [];
+  const m = meds.find(x => x.id===id);
+  if(!m) return;
+  if(!m.taken) m.taken = [];
+  const today = new Date().toDateString();
+  if(checked && !m.taken.includes(today)) m.taken.push(today);
+  else m.taken = m.taken.filter(d => d !== today);
+  LS.set('meds', meds);
+  renderMeds();
+}
+function deleteMed(id) {
+  LS.set('meds', (LS.get('meds')||[]).filter(m => m.id!==id));
+  renderMeds();
+}
+function saveHealthLog() {
+  const log = LS.get('health_log') || [];
+  log.unshift({appt:$('new-appt').value, questions:$('appt-questions').value, effects:$('side-effects').value, date:new Date().toLocaleDateString()});
+  LS.set('health_log', log.slice(0,50));
+  ['new-appt','appt-questions','side-effects'].forEach(f => $(f).value='');
+  renderMeds();
+  alert('Health log saved ✓');
+}
+function addHealthLog() { $('new-appt').focus(); }
+
+// ─────────────────────────────────────────────
+// SOS
+// ─────────────────────────────────────────────
+function renderSOSList() {
+  const items = LS.get('sos_emergency') || [];
+  $('sos-emergency-list').innerHTML = items.map(i => `
+    <div class="check-item ${i.done?'done':''}">
+      <input type="checkbox" ${i.done?'checked':''} onchange="toggleSOS(${i.id},this.checked)">
+      <span>${i.text}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteSOS(${i.id})" style="margin-left:auto">×</button>
+    </div>`).join('') || '<div style="color:var(--text3);font-size:12px">Nothing here yet</div>';
+}
+function addSOSItem() {
+  const text = $('new-sos-item').value.trim();
+  if(!text) return;
+  const items = LS.get('sos_emergency') || [];
+  items.push({id:Date.now(), text, done:false});
+  LS.set('sos_emergency', items);
+  $('new-sos-item').value='';
+  renderSOSList();
+}
+function toggleSOS(id, done) {
+  const items = LS.get('sos_emergency') || [];
+  const i = items.find(x => x.id===id);
+  if(i) i.done = done;
+  LS.set('sos_emergency', items);
+  renderSOSList();
+}
+function deleteSOS(id) {
+  LS.set('sos_emergency', (LS.get('sos_emergency')||[]).filter(i => i.id!==id));
+  renderSOSList();
+}
+
+// ─────────────────────────────────────────────
+// BODY DOUBLING
+// ─────────────────────────────────────────────
+function renderBDSessions() {
+  const sessions = LS.get('bd_sessions') || [];
+  $('bd-sessions').innerHTML = sessions.length ? sessions.map(s => `
+    <div class="list-item">
+      <span class="tag tag-accent">${s.date} ${s.time}</span>
+      <div style="flex:1">${s.dur} · ${s.type} · ${s.with||'TBD'}</div>
+      <button class="btn btn-ghost btn-sm" onclick="deleteBDSession(${s.id})">×</button>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">🤝</div>No sessions scheduled</div>';
+}
+function saveBDSession() {
+  const sessions = LS.get('bd_sessions') || [];
+  sessions.push({id:Date.now(), date:$('bd-date').value, time:$('bd-time').value, dur:$('bd-dur').value, type:$('bd-type').value, with:$('bd-with').value});
+  LS.set('bd_sessions', sessions);
+  $('bd-date').value=''; $('bd-time').value=''; $('bd-with').value='';
+  renderBDSessions();
+}
+function addBDSession() { $('bd-date').focus(); }
+function deleteBDSession(id) {
+  LS.set('bd_sessions', (LS.get('bd_sessions')||[]).filter(s => s.id!==id));
+  renderBDSessions();
+}
+function toggleAccordion(el) {
+  const body = el.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  el.querySelector('span:last-child').textContent = isOpen ? '+' : '–';
+}
+
+// ─────────────────────────────────────────────
+// DOPAMINE MENU
+// ─────────────────────────────────────────────
+function renderDopamine(filter) {
+  const items = (LS.get('dopamine_menu')||[]).filter(i => filter==='all'||i.type===filter);
+  $('dopamine-list').innerHTML = items.length ? items.map(i => `
+    <div class="list-item">
+      <span class="tag ${i.type==='quick'?'tag-green':i.type==='fun'?'tag-accent':'tag-amber'}">${i.type}</span>
+      <span style="flex:1">${i.text}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteDop(${i.id})">×</button>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">🎮</div>Add your dopamine menu items</div>';
+  const ifthen = LS.get('ifthen') || [];
+  $('ifthen-list').innerHTML = ifthen.length ? ifthen.map(i => `
+    <div class="list-item">
+      <span class="tag tag-blue">If</span>
+      <span style="flex:1">${i.task}</span>
+      <span class="tag tag-green" style="margin:0 6px">Then</span>
+      <span>${i.reward}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteIfThen(${i.id})" style="margin-left:8px">×</button>
+    </div>`).join('') : '<div style="color:var(--text3);font-size:12px;padding:8px">No if/thens set</div>';
+}
+function dopTab(el, filter) {
+  document.querySelectorAll('#mod-dopamine .pill-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderDopamine(filter);
+}
+function addDopamineItem() {
+  const text = prompt('Add to dopamine menu:');
+  if(!text) return;
+  const type = prompt('Type: quick / fun / reward') || 'fun';
+  const items = LS.get('dopamine_menu') || [];
+  items.push({id:Date.now(), text, type:['quick','fun','reward'].includes(type)?type:'fun'});
+  LS.set('dopamine_menu', items);
+  renderDopamine('all');
+}
+function deleteDop(id) {
+  LS.set('dopamine_menu', (LS.get('dopamine_menu')||[]).filter(i => i.id!==id));
+  renderDopamine('all');
+}
+function saveIfThen() {
+  const task = $('ifthen-task').value.trim();
+  if(!task) return;
+  const items = LS.get('ifthen') || [];
+  items.push({id:Date.now(), task, reward:$('ifthen-reward').value});
+  LS.set('ifthen', items);
+  $('ifthen-task').value=''; $('ifthen-reward').value='';
+  renderDopamine('all');
+}
+function addIfThen() { $('ifthen-task').focus(); }
+function deleteIfThen(id) {
+  LS.set('ifthen', (LS.get('ifthen')||[]).filter(i => i.id!==id));
+  renderDopamine('all');
+}
+
+// ─────────────────────────────────────────────
+// HOUSEHOLD INFO
+// ─────────────────────────────────────────────
+function saveHouseholdInfo() {
+  LS.set('household_info', {wifi:$('wifi-name').value, wifiPass:$('wifi-pass').value, landlord:$('landlord').value, boiler:$('boiler-info').value, fusebox:$('fusebox').value, stopcock:$('stopcock').value});
+  alert('Household info saved ✓');
+}
+function loadHouseholdInfo() {
+  const d = LS.get('household_info');
+  if(d) {
+    $('wifi-name').value=d.wifi||''; $('wifi-pass').value=d.wifiPass||''; $('landlord').value=d.landlord||'';
+    $('boiler-info').value=d.boiler||''; $('fusebox').value=d.fusebox||''; $('stopcock').value=d.stopcock||'';
+  }
+  renderContacts();
+}
+function renderContacts() {
+  const contacts = LS.get('contacts') || [];
+  $('contacts-list').innerHTML = contacts.length ? contacts.map(c => `
+    <div class="list-item">
+      <span class="tag ${c.cat==='Emergency'?'tag-red':c.cat==='Medical'?'tag-pink':c.cat==='School'?'tag-blue':'tag-green'}">${c.cat}</span>
+      <div style="flex:1">
+        <div>${c.name}</div>
+        <div style="font-size:11px;color:var(--text3)">${c.num}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="deleteContact(${c.id})">×</button>
+    </div>`).join('') : '<div class="empty"><div class="empty-icon">📞</div>No contacts added</div>';
+}
+function addContact() { $('new-contact-name').focus(); }
+function saveContact() {
+  const name = $('new-contact-name').value.trim();
+  if(!name) return;
+  const contacts = LS.get('contacts') || [];
+  contacts.push({id:Date.now(), name, num:$('new-contact-num').value, cat:$('new-contact-cat').value});
+  LS.set('contacts', contacts);
+  $('new-contact-name').value=''; $('new-contact-num').value='';
+  renderContacts();
+}
+function deleteContact(id) {
+  LS.set('contacts', (LS.get('contacts')||[]).filter(c => c.id!==id));
+  renderContacts();
+}
+
+// ─────────────────────────────────────────────
+// EMERGENCY
+// ─────────────────────────────────────────────
+function saveEmergency() {
+  LS.set('emergency_plans', {allergies:$('med-allergies').value, ae:$('nearest-ae').value, crisis:$('crisis-plan').value, fund:$('emergency-fund').value, steps:$('financial-steps').value});
+  alert('Emergency plans saved ✓');
+}
+function loadEmergency() {
+  const d = LS.get('emergency_plans');
+  if(d) {
+    $('med-allergies').value=d.allergies||''; $('nearest-ae').value=d.ae||'';
+    $('crisis-plan').value=d.crisis||''; $('emergency-fund').value=d.fund||''; $('financial-steps').value=d.steps||'';
+  }
+}
+
+// ─────────────────────────────────────────────
+// TRAVEL
+// ─────────────────────────────────────────────
+const DEFAULT_PACKING = ['Passport/ID','Phone charger','Meds & prescriptions','Toiletries','Clothing x days','Headphones & sensory kit','Comfort item','Snacks','Water bottle','Cash & cards','Insurance details'];
+function renderPacking() {
+  let items = LS.get('packing_list');
+  if(!items) { items = DEFAULT_PACKING.map((t,i) => ({id:i+1,text:t,done:false})); LS.set('packing_list',items); }
+  $('packing-list').innerHTML = items.map(i => `
+    <div class="check-item ${i.done?'done':''}">
+      <input type="checkbox" ${i.done?'checked':''} onchange="togglePackItem(${i.id},this.checked)">
+      <span>${i.text}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deletePackItem(${i.id})" style="margin-left:auto">×</button>
+    </div>`).join('');
+  const travel = LS.get('travel_plan');
+  if(travel) {
+    $('travel-diff').value=travel.diff||'';$('travel-same').value=travel.same||'';$('travel-script').value=travel.script||'';$('travel-emergency').value=travel.emergency||'';
+  }
+}
+function addPackItem() {
+  const text = $('new-pack-item').value.trim();
+  if(!text) return;
+  const items = LS.get('packing_list') || [];
+  items.push({id:Date.now(), text, done:false});
+  LS.set('packing_list', items);
+  $('new-pack-item').value='';
+  renderPacking();
+}
+function togglePackItem(id, done) {
+  const items = LS.get('packing_list') || [];
+  const i = items.find(x => x.id===id);
+  if(i) i.done = done;
+  LS.set('packing_list', items);
+  renderPacking();
+}
+function deletePackItem(id) {
+  LS.set('packing_list', (LS.get('packing_list')||[]).filter(i => i.id!==id));
+  renderPacking();
+}
+function resetPackingList() {
+  const items = (LS.get('packing_list')||[]).map(i => ({...i,done:false}));
+  LS.set('packing_list', items);
+  renderPacking();
+}
+function saveTravel() {
+  LS.set('travel_plan', {diff:$('travel-diff').value, same:$('travel-same').value, script:$('travel-script').value, emergency:$('travel-emergency').value});
+  alert('Travel plan saved ✓');
+}
+
+// ─────────────────────────────────────────────
+// THEME TOGGLE
+// ─────────────────────────────────────────────
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('light');
+  LS.set('theme', isLight ? 'light' : 'dark');
+  $('theme-icon').textContent = isLight ? '☀️' : '🌙';
+  $('theme-label').textContent = isLight ? 'Light' : 'Dark';
+}
+function applyTheme() {
+  const saved = LS.get('theme');
+  if(saved === 'light') {
+    document.body.classList.add('light');
+    $('theme-icon').textContent = '☀️';
+    $('theme-label').textContent = 'Light';
+  }
+}
+
+// ─────────────────────────────────────────────
+// GUIDE
+// ─────────────────────────────────────────────
+let guideCurrentStep = 1;
+const GUIDE_TOTAL = 5;
+
+function showGuide() {
+  guideCurrentStep = 1;
+  renderGuide();
+  $('guide-overlay').style.display = 'flex';
+}
+function closeGuide() {
+  $('guide-overlay').style.display = 'none';
+  LS.set('guide_seen', true);
+}
+function guideNav(dir) {
+  guideCurrentStep = Math.max(1, Math.min(GUIDE_TOTAL, guideCurrentStep + dir));
+  renderGuide();
+  if(guideCurrentStep === GUIDE_TOTAL && dir > 0) {
+    setTimeout(() => { closeGuide(); }, 200);
+  }
+}
+function renderGuide() {
+  // Steps
+  document.querySelectorAll('.guide-step').forEach(s => s.classList.remove('active'));
+  const step = $('gstep-'+guideCurrentStep);
+  if(step) step.classList.add('active');
+  // Dots
+  $('guide-dots').innerHTML = Array.from({length:GUIDE_TOTAL},(_,i) => `<div class="guide-dot ${i+1<=guideCurrentStep?'active':''}"></div>`).join('');
+  // Counter
+  $('guide-step-counter').textContent = `${guideCurrentStep} of ${GUIDE_TOTAL}`;
+  // Back button
+  $('guide-back-btn').style.visibility = guideCurrentStep > 1 ? 'visible' : 'hidden';
+  // Next button
+  $('guide-next-btn').textContent = guideCurrentStep === GUIDE_TOTAL ? '✓ Get Started' : 'Next →';
+}
+// Close on backdrop click
+$('guide-overlay').addEventListener('click', function(e) {
+  if(e.target === this) closeGuide();
+});
+
+// ─────────────────────────────────────────────
+// DUMMY DATA SEED (first load only)
+// ─────────────────────────────────────────────
+function seedDummyData() {
+  if(LS.get('dummy_seeded')) return;
+
+  // TASKS
+  LS.set('tasks', [
+    {id:1001, text:'Book dentist appointment for the kids', bucket:'now', energy:'low', mins:5, done:false, created:new Date().toISOString()},
+    {id:1002, text:'Reply to school newsletter email', bucket:'now', energy:'low', mins:10, done:true, created:new Date().toISOString()},
+    {id:1003, text:'Renew car insurance — compare quotes', bucket:'next', energy:'med', mins:30, done:false, created:new Date().toISOString()},
+    {id:1004, text:'Batch cook pasta sauce for the week', bucket:'next', energy:'med', mins:45, done:false, created:new Date().toISOString()},
+    {id:1005, text:'Sort out the under-stairs cupboard', bucket:'later', energy:'high', mins:60, done:false, created:new Date().toISOString()},
+    {id:1006, text:'Ask Mum to pick up kids on Thursday', bucket:'delegate', energy:'low', mins:2, done:false, created:new Date().toISOString()},
+  ]);
+
+  // EVENTS
+  const y = now.getFullYear(), m = String(now.getMonth()+1).padStart(2,'0');
+  const d1 = String(now.getDate()).padStart(2,'0');
+  const d2 = String(Math.min(now.getDate()+3, 28)).padStart(2,'0');
+  const d3 = String(Math.min(now.getDate()+7, 28)).padStart(2,'0');
+  LS.set('events', [
+    {id:2001, title:'GP appointment – ADHD review', date:`${y}-${m}-${d1}`, time:'14:30', color:'pink'},
+    {id:2002, title:'School sports day', date:`${y}-${m}-${d2}`, time:'10:00', color:'green'},
+    {id:2003, title:'Car MOT', date:`${y}-${m}-${d3}`, time:'09:00', color:'amber'},
+  ]);
+
+  // BILLS
+  LS.set('bills', [
+    {id:3001, name:'Mortgage / Rent', amount:950, day:1, type:'essential', autopay:true},
+    {id:3002, name:'Council Tax', amount:148, day:5, type:'essential', autopay:true},
+    {id:3003, name:'Gas & Electric', amount:120, day:12, type:'essential', autopay:false},
+    {id:3004, name:'Water', amount:38, day:15, type:'essential', autopay:true},
+    {id:3005, name:'Internet', amount:32, day:18, type:'essential', autopay:true},
+    {id:3006, name:'Car insurance', amount:65, day:22, type:'essential', autopay:true},
+    {id:3007, name:'Phone contract', amount:28, day:8, type:'essential', autopay:true},
+  ]);
+  LS.set('income', [
+    {id:4001, name:'Salary (after tax)', amount:2400},
+    {id:4002, name:'Child Benefit', amount:87},
+  ]);
+
+  // SUBSCRIPTIONS
+  LS.set('subs', [
+    {id:5001, name:'Netflix', cost:17.99, date:`${y}-08-01`, dec:'keep'},
+    {id:5002, name:'Spotify Family', cost:16.99, date:`${y}-09-15`, dec:'keep'},
+    {id:5003, name:'Amazon Prime', cost:8.99, date:`${y}-11-01`, dec:'review'},
+    {id:5004, name:'Disney+', cost:4.99, date:`${y}-07-20`, dec:'cancel'},
+    {id:5005, name:'Audible', cost:7.99, date:`${y}-10-01`, dec:'keep'},
+  ]);
+
+  // PANTRY
+  LS.set('pantry', [
+    {id:6001, name:'Oat milk', qty:'3 cartons', loc:'Cupboard', exp:'', cat:'staples'},
+    {id:6002, name:'Leftover pasta bake', qty:'2 portions', loc:'Fridge', exp:`${y}-${m}-${String(Math.min(now.getDate()+2,28)).padStart(2,'0')}`, cat:'use-first'},
+    {id:6003, name:'Frozen fish fingers', qty:'12 pack', loc:'Freezer', exp:'', cat:'frozen'},
+    {id:6004, name:'Bread', qty:'1 loaf', loc:'Counter', exp:`${y}-${m}-${String(Math.min(now.getDate()+3,28)).padStart(2,'0')}`, cat:'use-first'},
+    {id:6005, name:'Tinned tomatoes', qty:'×6', loc:'Cupboard', exp:'', cat:'staples'},
+    {id:6006, name:'Greek yoghurt', qty:'500g', loc:'Fridge', exp:`${y}-${m}-${String(Math.min(now.getDate()+4,28)).padStart(2,'0')}`, cat:'staples'},
+  ]);
+
+  // SHOPPING
+  LS.set('shop_lists', ['Aldi','Tesco','Boots','Amazon']);
+  LS.set('shop_items', [
+    {id:7001, text:'Oat milk ×4', store:'Aldi', done:false},
+    {id:7002, text:'Bananas', store:'Aldi', done:false},
+    {id:7003, text:'Chicken thighs', store:'Aldi', done:true},
+    {id:7004, text:'Pasta ×3 bags', store:'Aldi', done:false},
+    {id:7005, text:'Paracetamol', store:'Boots', done:false},
+    {id:7006, text:'Kids vitamins', store:'Boots', done:false},
+    {id:7007, text:'AA batteries ×8', store:'Amazon', done:false},
+  ]);
+  LS.set('recurring_items', [
+    {id:7101, text:'Oat milk ×4'},
+    {id:7102, text:'Bananas'},
+    {id:7103, text:'Bread'},
+    {id:7104, text:'Yoghurt'},
+    {id:7105, text:'Eggs ×12'},
+  ]);
+
+  // MEALS
+  const meals = {};
+  const dayMeals = {
+    Mon:{Breakfast:'Porridge & berries',Lunch:'Leftover pasta',Dinner:'Slow cooker chilli'},
+    Tue:{Breakfast:'Toast & peanut butter',Lunch:'Soup & bread',Dinner:'Fish fingers & veg'},
+    Wed:{Breakfast:'Overnight oats',Lunch:'Cheese toastie',Dinner:'Pasta bolognese'},
+    Thu:{Breakfast:'Yoghurt & granola',Lunch:'Jacket potato',Dinner:'Fajitas'},
+    Fri:{Breakfast:'Cereal',Lunch:'Leftovers',Dinner:'Pizza night 🍕'},
+    Sat:{Breakfast:'Full English',Lunch:'Sandwiches',Dinner:'Roast dinner'},
+    Sun:{Breakfast:'Pancakes',Lunch:'Leftovers',Dinner:'Easy stir fry'},
+  };
+  Object.entries(dayMeals).forEach(([day, times]) => {
+    Object.entries(times).forEach(([time, meal]) => { meals[`${day}-${time}`] = meal; });
+  });
+  LS.set('meals', meals);
+  LS.set('meal_templates', [
+    {id:8001, name:'Pasta bolognese', type:'default', mins:30},
+    {id:8002, name:'Fish fingers & chips', type:'low-spoons', mins:20},
+    {id:8003, name:'Slow cooker chilli', type:'batch', mins:15},
+    {id:8004, name:'Egg fried rice', type:'low-spoons', mins:15},
+    {id:8005, name:'Jacket potato', type:'low-spoons', mins:5},
+    {id:8006, name:'Roast dinner', type:'default', mins:90},
+  ]);
+
+  // CHORES
+  LS.set('chores', [
+    {id:9001, task:'Wipe surfaces & hob', zone:'Kitchen', freq:'Daily', person:'Both', done:false},
+    {id:9002, task:'Empty dishwasher', zone:'Kitchen', freq:'Daily', person:'Kids', done:true},
+    {id:9003, task:'Take bins out', zone:'Kitchen', freq:'Weekly', person:'Dad', done:false},
+    {id:9004, task:'Hoover', zone:'Living Room', freq:'Weekly', person:'Mum', done:false},
+    {id:9005, task:'Clean toilet & sink', zone:'Bathroom', freq:'Weekly', person:'Both', done:false},
+    {id:9006, task:'Change bed sheets', zone:'Bedroom', freq:'Fortnightly', person:'Both', done:false},
+    {id:9007, task:'Mow lawn', zone:'Garden', freq:'Fortnightly', person:'Dad', done:false},
+  ]);
+
+  // MAINTENANCE
+  LS.set('maintenance', [
+    {id:10001, task:'Boiler annual service', due:`${y}-10-01`, repeat:'Annually', done:false},
+    {id:10002, task:'Test smoke alarms', due:`${y}-${m}-${String(Math.min(now.getDate()+7,28)).padStart(2,'0')}`, repeat:'Monthly', done:false},
+    {id:10003, task:'Car MOT', due:`${y}-${m}-${d3}`, repeat:'Annually', done:false},
+    {id:10004, task:'Bleed radiators', due:`${y}-09-01`, repeat:'Annually', done:false},
+    {id:10005, task:'Clean oven', due:`${y}-${m}-${String(Math.min(now.getDate()+14,28)).padStart(2,'0')}`, repeat:'Quarterly', done:false},
+  ]);
+
+  // DOCS / PAPERWORK
+  LS.set('docs', [
+    {id:11001, name:'Passport – Mum', cat:'id', exp:`${y+3}-06-15`, loc:'Fireproof box, top shelf wardrobe', action:'Renew 6 months before expiry'},
+    {id:11002, name:'Passport – Dad', cat:'id', exp:`${y+1}-03-20`, loc:'Fireproof box, top shelf wardrobe', action:'⚠️ Renew soon'},
+    {id:11003, name:'Birth Certificates (×3)', cat:'id', exp:'', loc:'Fireproof box', action:''},
+    {id:11004, name:'ADHD Diagnosis Letter', cat:'medical', exp:'', loc:'Blue folder, filing cabinet', action:'Scan and save digital copy'},
+    {id:11005, name:'Medication review – CAMHS', cat:'medical', exp:`${y}-08-15`, loc:'Email + paper in medical file', action:'Book before this date'},
+    {id:11006, name:'School consent forms', cat:'school', exp:`${y}-07-20`, loc:'Already submitted online', action:'Done ✓'},
+    {id:11007, name:'Tenancy agreement', cat:'property', exp:`${y+1}-01-31`, loc:'Filing cabinet, bottom drawer', action:'Renew or renegotiate in November'},
+  ]);
+
+  // HABITS
+  LS.set('habits', [
+    {id:12001, name:'Drink a glass of water', anchor:'wake up', tiny:'Just pick up the glass', done:false},
+    {id:12002, name:'10-minute walk', anchor:'drop kids at school', tiny:'Just put shoes on', done:false},
+    {id:12003, name:'Brain dump for 5 mins', anchor:'make my morning tea', tiny:'Open the notes app', done:true},
+    {id:12004, name:'Tidy one surface', anchor:'dinner is done', tiny:'Just clear the hob', done:false},
+  ]);
+  LS.set('habit_stacks', [
+    {id:12101, anchor:'make my morning tea', habit:'Check today\'s top 3 tasks'},
+    {id:12102, anchor:'get into bed', habit:'Write 3 things that went OK today'},
+  ]);
+
+  // ENERGY LOG
+  LS.set('energy_log', [
+    {v:'7', notes:'Good sleep, meds on time', time:'08:14', date:new Date(Date.now()-86400000).toLocaleDateString()},
+    {v:'4', notes:'Woke at 4am, overwhelmed by morning rush', time:'09:02', date:new Date(Date.now()-2*86400000).toLocaleDateString()},
+    {v:'8', notes:'Weekend, no obligations', time:'10:30', date:new Date(Date.now()-3*86400000).toLocaleDateString()},
+  ]);
+
+  // MEDS
+  LS.set('meds', [
+    {id:13001, name:'Elvanse 50mg', dose:'50mg', time:'07:30', refill:`${y}-${m}-${String(Math.min(now.getDate()+18,28)).padStart(2,'0')}`, prescriber:'Dr Patel – CAMHS', taken:[]},
+    {id:13002, name:'Melatonin 1mg', dose:'1mg', time:'20:00', refill:`${y}-${m}-${String(Math.min(now.getDate()+30,28)).padStart(2,'0')}`, prescriber:'Dr Patel – CAMHS', taken:[]},
+  ]);
+
+  // CONTACTS
+  LS.set('contacts', [
+    {id:14001, name:'GP Surgery', num:'01234 567890', cat:'Medical'},
+    {id:14002, name:'CAMHS (ADHD team)', num:'01234 112233', cat:'Medical'},
+    {id:14003, name:'School office', num:'01234 445566', cat:'School'},
+    {id:14004, name:'Class teacher – Ms Booth', num:'via school office', cat:'School'},
+    {id:14005, name:'Landlord – Derek', num:'07700 900123', cat:'Emergency'},
+    {id:14006, name:'Next door – Sarah', num:'07700 900456', cat:'Neighbour'},
+  ]);
+
+  // HOUSEHOLD INFO
+  LS.set('household_info', {
+    wifi:'HomePod5G',
+    wifiPass:'wellyboots22!',
+    landlord:'Derek Chambers – 07700 900123',
+    boiler:'Combi boiler in airing cupboard upstairs. Reset button = red button on front. Wait 10 mins and press.',
+    fusebox:'Under stairs cupboard, right side. Label each switch with a marker!',
+    stopcock:'Under kitchen sink, back left. Turn clockwise to close.'
+  });
+
+  // EMERGENCY PLANS
+  LS.set('emergency_plans', {
+    allergies:'Penicillin (Mum) – carry EpiPen label in wallet',
+    ae:'Royal Berkshire Hospital, London Road, Reading RG1 5AN',
+    crisis:'Call Marcus (brother) first. If no answer, text "SOS" to the family group. Go to bedroom, close curtains, put on weighted blanket, text school if needed.',
+    fund:'Starling savings pot labelled "Emergency" – last resort only',
+    steps:'1. Don\'t transfer money to anyone. 2. Call StepChange 0800 138 1111. 3. Tell landlord/mortgage early.'
+  });
+
+  // RELATIONSHIPS
+  LS.set('checkin_history', [
+    {score:'7', wins:'Had a lovely Sunday walk together', tensions:'Snapped at each other over bedtime routine', need:'I need 20 mins quiet time after work before family mode', date:new Date(Date.now()-7*86400000).toLocaleDateString()},
+    {score:'6', wins:'Communicated better about task lists', tensions:'Both exhausted, not much time together', need:'A proper date night, even just a takeaway at home', date:new Date(Date.now()-14*86400000).toLocaleDateString()},
+  ]);
+
+  // CONFLICT PLAN
+  LS.set('conflict_plan', {
+    safeWord:'YELLOW',
+    triggerPlan:'Go upstairs, splash cold water on face, sit on bed, put headphones on. Need 15 mins minimum.',
+    timeoutRules:'Max 30 minutes. Must come back to the same room and say "I\'m ready". No slamming doors.',
+    repairScript:'"I\'m sorry I escalated. I felt [feeling] when [thing happened]. I need [thing]. Can we start again?"'
+  });
+
+  // LOVE & NEEDS
+  LS.set('needs_board', {
+    p1:{name:'Mum', love:'Quality time with no screens, small acts of service (making tea), hearing "I noticed you worked hard today"', shutdown:'When I feel criticised in front of the kids. When I\'m interrupted mid-sentence.', support:'Ask before advising. Sometimes I just need to vent. Check in with "do you want solutions or just listening?"'},
+    p2:{name:'Dad', love:'Physical affection, being thanked for practical things I do, time to recharge alone', shutdown:'When decisions are made without me. When I feel like I\'m always the bad guy with discipline.', support:'Be direct about what you need. I can\'t guess. Tell me "I need X" and I\'ll do it.'}
+  });
+
+  // MELTDOWN PLAN
+  LS.set('meltdown_plan', {
+    signs:'Goes very quiet, rocks slightly, covers ears, starts crying with no clear trigger, says "I hate everything"',
+    help:'Quiet room with no lights on. Weighted blanket. No talking for at least 10 mins. Offer water gently. Sit nearby without touching.',
+    worse:'Raised voices. Being asked questions. Physical contact when not requested. Bright lights. More than one person in the room.',
+    recovery:'30–60 mins alone, then gentle knock on door. Offer food (low blood sugar makes it worse). Don\'t debrief immediately – wait until next day.'
+  });
+
+  // SENSORY PROFILE
+  LS.set('sensory_profile', {
+    sens:'Loud unexpected sounds (alarms, shouting). Scratchy clothing labels. Crowded supermarkets. Fluorescent lighting. Strong smells (cleaning products).',
+    needs:'Movement – needs to fidget or bounce. Deep pressure. Rhythmic sounds (music, rain). Dim lighting in evenings. Chewing gum when concentrating.'
+  });
+  LS.set('reg_activities', [
+    {id:15001, text:'Put on weighted blanket and lie in dark room', type:'over'},
+    {id:15002, text:'Noise-cancelling headphones + brown noise', type:'over'},
+    {id:15003, text:'Cold glass of water', type:'over'},
+    {id:15004, text:'5-4-3-2-1 grounding exercise', type:'over'},
+    {id:15005, text:'10 jumping jacks or run on the spot', type:'under'},
+    {id:15006, text:'Put on upbeat music and have a 3-minute dance', type:'under'},
+    {id:15007, text:'Chew gum or have a crunchy snack', type:'under'},
+    {id:15008, text:'Change rooms / go outside for 5 mins', type:'under'},
+  ]);
+
+  // DOPAMINE MENU
+  LS.set('dopamine_menu', [
+    {id:16001, text:'Make a really good cup of tea', type:'quick'},
+    {id:16002, text:'Tick 3 things off the list (even small ones)', type:'quick'},
+    {id:16003, text:'Put on a podcast while doing chores', type:'quick'},
+    {id:16004, text:'Watch 20 mins of something comfort', type:'fun'},
+    {id:16005, text:'Play a video game for 30 mins', type:'fun'},
+    {id:16006, text:'Go for a walk with no agenda', type:'fun'},
+    {id:16007, text:'Order a takeaway (planned treat)', type:'reward'},
+    {id:16008, text:'Movie night with the family', type:'reward'},
+    {id:16009, text:'New book or audiobook', type:'reward'},
+  ]);
+  LS.set('ifthen', [
+    {id:16101, task:'Process my inbox to zero', reward:'30 mins gaming'},
+    {id:16102, task:'Complete the morning routine fully', reward:'Nice coffee from the café'},
+    {id:16103, task:'Do the weekly review', reward:'Order takeaway Saturday'},
+  ]);
+
+  // SOS
+  LS.set('sos_emergency', [
+    {id:17001, text:'Make sure kids are safe (fed/occupied/in school)', done:false},
+    {id:17002, text:'One message to partner – "I\'m struggling today"', done:false},
+    {id:17003, text:'Take meds if not taken', done:false},
+    {id:17004, text:'Drink water and eat something, even small', done:false},
+  ]);
+
+  // KIDS SCHEDULE
+  LS.set('kids_schedule', [
+    {id:18001, text:'Wake up & toilet', emoji:'🚽', mins:5, done:false},
+    {id:18002, text:'Get dressed (clothes are on the chair!)', emoji:'👕', mins:10, done:false},
+    {id:18003, text:'Breakfast', emoji:'🥣', mins:15, done:false},
+    {id:18004, text:'Brush teeth', emoji:'🦷', mins:3, done:false},
+    {id:18005, text:'Pack school bag (checklist inside!)', emoji:'🎒', mins:5, done:false},
+    {id:18006, text:'Shoes and coat on', emoji:'👟', mins:3, done:true},
+    {id:18007, text:'At the door – ready!', emoji:'✅', mins:0, done:false},
+  ]);
+  LS.set('bag_checklist', [
+    {id:18101, text:'Reading book', done:false},
+    {id:18102, text:'Water bottle', done:false},
+    {id:18103, text:'PE kit (Tuesdays & Thursdays)', done:false},
+    {id:18104, text:'Homework folder', done:false},
+    {id:18105, text:'Snack', done:false},
+    {id:18106, text:'Medication (if needed)', done:false},
+  ]);
+  LS.set('star_count', 7);
+  LS.set('star_target', {count:10, reward:'Choose the Friday night film 🎬'});
+
+  // HOMEWORK
+  LS.set('homework', [
+    {id:19001, subject:'Maths', task:'Times tables sheet – pages 4 & 5', due:`${y}-${m}-${String(Math.min(now.getDate()+2,28)).padStart(2,'0')}`, done:false},
+    {id:19002, subject:'Reading', task:'Read chapters 5 & 6 of Flat Stanley', due:`${y}-${m}-${String(Math.min(now.getDate()+4,28)).padStart(2,'0')}`, done:false},
+    {id:19003, subject:'Art', task:'Bring in 3 leaves for collage', due:`${y}-${m}-${String(Math.min(now.getDate()+1,28)).padStart(2,'0')}`, done:true},
+  ]);
+
+  // PACKING LIST (travel)
+  LS.set('travel_plan', {
+    diff:'Different sleep routine. Noisier than home. Unfamiliar food. No set schedule. Kids will be more dysregulated.',
+    same:'We still do the bedtime wind-down. Meds happen at the same time. 20 mins quiet time after travel before anything else.',
+    script:'We\'re going on an adventure! Some things will be different but we\'ll have [X] for comfort. We arrive at [time]. The plan for the first day is [simple thing].',
+    emergency:'Meds in hand luggage always. Sensory kit in hand luggage. Kids\' comfort toy. Printed allergy card.'
+  });
+
+  // BODY DOUBLING
+  LS.set('bd_sessions', [
+    {id:20001, date:`${y}-${m}-${String(Math.min(now.getDate()+2,28)).padStart(2,'0')}`, time:'10:00', dur:'1 hour', type:'Video call', with:'Sarah from ADHD group'},
+  ]);
+
+  // SPEND
+  LS.set('spend', [
+    {id:21001, name:'Lidl shop', amount:68.40, cat:'food', date:new Date(Date.now()-2*86400000).toLocaleDateString()},
+    {id:21002, name:'School trip payment', amount:15, cat:'school', date:new Date(Date.now()-4*86400000).toLocaleDateString()},
+    {id:21003, name:'Petrol', amount:55, cat:'transport', date:new Date(Date.now()-5*86400000).toLocaleDateString()},
+  ]);
+
+  // WEEKLY REVIEW (last week's)
+  LS.set('weekly_reviews', [{
+    worked:'The morning checklist actually helped – we left on time 3 out of 5 days. Batch cooking the chilli saved Tuesday and Wednesday.',
+    didnt:'Evening routine collapsed by Thursday. Too tired to enforce bedtime properly.',
+    hard:'Partner\'s work stress + my ADHD brain = short fuses by mid-week.',
+    wins:'Got the car MOT booked. Remembered kids\' PE kit twice. Had a proper conversation on the Saturday walk.',
+    priorities:'1. Sort the school consent forms. 2. Book CAMHS review. 3. Meal prep Sunday.',
+    letgo:'The garden – it can wait until next month. Replying to that group chat.',
+    routine:'Evening routine – need to start it 30 mins earlier.',
+    selfcare:'Book one walk this week, just for me.',
+    date:new Date(Date.now()-7*86400000).toLocaleDateString()
+  }]);
+
+  // FOCUS LOG
+  LS.set('focus_log', [
+    {time:'09:30', task:'Write school email', done:'Email drafted and sent', date:new Date(Date.now()-86400000).toLocaleDateString()},
+    {time:'14:15', task:'Process bills and admin', done:'Bills logged in the OS', date:new Date(Date.now()-86400000).toLocaleDateString()},
+  ]);
+
+  // AGENDA
+  LS.set('agenda', [
+    {text:'Review this week\'s chores – who did what?', done:false},
+    {text:'Discuss weekend plan', done:false},
+    {text:'Kids\' update – anything worrying at school?', done:true},
+    {text:'Money check-in – any surprises this month?', done:false},
+  ]);
+  LS.set('decisions', [
+    {text:'We\'ll take turns doing school drop-offs Mon/Wed (Mum) and Tue/Thu/Fri (Dad)', date:new Date(Date.now()-14*86400000).toLocaleDateString()},
+    {text:'Takeaway is Friday evening – planned, not impulse', date:new Date(Date.now()-14*86400000).toLocaleDateString()},
+  ]);
+
+  // MAINTENANCE (seed first in case not there)
+  LS.set('dummy_seeded', true);
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+applyTheme();
+seedDummyData();
+initDefaultRoutines();
+refreshDashboard();
+renderCalendar();
+renderFocusLog();
+loadConflict();
+loadNeeds();
+loadMeltdown();
+loadSensory();
+loadEmergency();
+loadContextSwitch();
+updateRoutineTimer();
+$('energy-log-slider').addEventListener('input', function() {
+  document.getElementById('energy-log-val').textContent = this.value;
+  updateEnergySuggestions(this.value);
+});
+updateEnergySuggestions(5);
+
+// Show guide on first visit
+if(!LS.get('guide_seen')) {
+  setTimeout(() => showGuide(), 600);
+}
+
+// Request notification permission
+if('Notification' in window && Notification.permission === 'default') {
+  Notification.requestPermission();
+}
+</script>
+</body>
+</html>
